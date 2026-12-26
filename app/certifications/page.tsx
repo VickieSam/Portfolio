@@ -20,7 +20,7 @@ function Entry({ c }: { c: Cert }) {
 export default function Certifications() {
   return (
     <>
-      <div className="wrap page-head"><h1>Certifications and professional development</h1><p className="lead">Each entry is labelled with what it is: a certification, a course certificate, a specialisation, a learning path, a digital badge or professional development.</p></div>
+      <div className="wrap page-head"><h1>Certifications and professional development</h1><p className="lead">Each entry is labelled with what it is: a certification, a professional certificate, a course certificate, a specialisation, a learning path, a digital badge or professional development.</p></div>
       <div className="wrap certs">{certGroups.map((g) => <section key={g.title}><h2>{g.title}</h2><ul>{g.items.map((c) => <Entry key={c.name} c={c} />)}</ul></section>)}</div>
       <ContactBand />
     </>

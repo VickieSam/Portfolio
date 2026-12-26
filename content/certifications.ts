@@ -1,5 +1,5 @@
 /**
- * kind: "Certification" | "Course certificate" | "Specialisation" | "Professional development" | "Learning path" | "Digital badge"
+ * kind: "Certification" | "Professional certificate" | "Course certificate" | "Specialisation" | "Professional development" | "Learning path" | "Digital badge"
  * Add `date`, `verify` (link) and `image` when you have them. Never guess them.
  */
 export type Cert = { name: string; issuer?: string; kind: string; date?: string; verify?: string; image?: string };
@@ -14,6 +14,7 @@ export const certGroups: { title: string; items: Cert[] }[] = [
   ] },
   { title: "Project Management & PMO", items: [
     { name: "Project Execution: Running the Project", issuer: "Google, via Coursera", kind: "Course certificate", date: "March 2026", verify: "https://www.coursera.org/verify/Z26ASK2YTXZC", image: "/certificates/google-project-execution.webp" },
+    { name: "IBM Project Management Professional Certificate", issuer: "IBM, via Coursera", kind: "Professional certificate" },
     { name: "Engineering Project Management Specialization", issuer: "Coursera", kind: "Specialisation" },
     { name: "Construction Project Management", issuer: "Coursera", kind: "Course certificate" },
     { name: "Collaborative Work Management Certification", issuer: "Asana", kind: "Certification" },
