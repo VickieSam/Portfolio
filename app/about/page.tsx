@@ -3,6 +3,7 @@ import { ContactBand } from "@/components/contact-band";
 import { PageHead } from "@/components/page-head";
 import { Fill } from "@/components/type";
 import { education } from "@/content/experience";
+import { recommendations } from "@/content/recommendations";
 import { pageMeta } from "@/lib/content";
 
 export const metadata = pageMeta("About", "Effiong Victory Edikan is an operations and executive support professional in Lagos who turns leadership priorities into organised, visible execution.", "/about");
@@ -32,6 +33,10 @@ export default function About() {
           <Link className="text-link" href="/experience">See my experience</Link>
         </aside>
       </div>
+      <section id="recommendation" className="wrap block note" aria-labelledby="note">
+        <h2 id="note">A note of appreciation</h2>
+        {recommendations.map((r) => <figure key={r.name}><blockquote>{r.full.map((p, i) => <p key={i}>{i === 0 && "“"}{p}{i === r.full.length - 1 && "”"}</p>)}</blockquote><figcaption><strong>{r.name}</strong></figcaption></figure>)}
+      </section>
       <ContactBand />
     </>
   );

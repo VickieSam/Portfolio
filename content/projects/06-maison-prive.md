@@ -4,7 +4,7 @@ title: Maison Privé
 subtitle: International procurement and hospitality development
 organisation: BETH Model Management
 type: Luxury restaurant development and pre-launch operations
-timeline: 2023 to 2026
+timeline: 2023 to February 2024
 reporting: Elizabeth Elohor, CEO, BETH Model Management
 role: Executive Virtual Assistant to the CEO with project management responsibilities
 summary: Global sourcing, vendor coordination and hospitality recruitment support for a luxury restaurant before opening.

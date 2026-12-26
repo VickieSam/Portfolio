@@ -6,6 +6,7 @@ import { ProjectList } from "@/components/project-list";
 import { Fill, Rise } from "@/components/type";
 import { WorkflowDemo } from "@/components/workflow-demo";
 import { expertise } from "@/content/expertise";
+import { recommendations } from "@/content/recommendations";
 import { evidence } from "@/content/site";
 import { getProjects, mapTargets, toRow } from "@/lib/content";
 
@@ -36,6 +37,9 @@ export default function Home() {
         <Rise id="record">From the record</Rise>
         <ul className="evidence">{evidence.map((e, i) => <li key={e.figure} data-reveal="" style={{ "--i": i } as React.CSSProperties}><strong><span className="sr">{e.figure}</span><span aria-hidden="true" data-count="">{e.figure}</span></strong><span>{e.label}</span><em>{e.source}</em></li>)}</ul>
         <Link className="text-link" href="/experience">Full professional experience</Link>
+      </section>
+      <section className="wrap block" aria-label="Recommendation">
+        {recommendations.slice(0, 1).map((r) => <figure key={r.name} className="quote" data-reveal=""><blockquote><p>“{r.short}”</p></blockquote><figcaption><strong>{r.name}</strong><Link className="text-link" href="/about#recommendation">Read the note</Link></figcaption></figure>)}
       </section>
       <section className="wrap block" aria-labelledby="pmo"><div className="sim-card" data-reveal="mask">
         <p className="tag">Simulated training exercise, not oil and gas employment</p>
