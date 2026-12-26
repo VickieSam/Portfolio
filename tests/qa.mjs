@@ -75,6 +75,19 @@ try {
   check("jumping straight to the bottom leaves no gaps", await m.evaluate(() => [...document.querySelectorAll("[data-reveal]")].every((e) => e.classList.contains("in"))));
   await m.getByRole("button", { name: "Back to top" }).click(); await m.waitForFunction(() => scrollY < 5); check("back to top works", true);
 
+  for (const [w, h] of [[1920, 794], [1920, 1080], [1536, 730], [1366, 768], [1024, 768]]) {
+    await m.setViewportSize({ width: w, height: h }); await m.goto(BASE);
+    check(`hero buttons and text are on the first screen at ${w}x${h}`, await m.evaluate(() => [".hero .actions", ".role-text"].every((q) => document.querySelector(q).getBoundingClientRect().bottom <= innerHeight)));
+  }
+  await m.setViewportSize({ width: 1440, height: 900 }); await m.goto(BASE);
+  const small = watch(await browser.newPage({ viewport: { width: 390, height: 844 } }));
+  await small.goto(BASE + "/project-administration/oil-gas-simulation"); await small.waitForFunction(() => document.querySelectorAll("details.chap-fold:not([open])").length > 10);
+  check("simulation is folded on phones", (await small.evaluate(() => document.documentElement.scrollHeight)) < 13000, String(await small.evaluate(() => document.documentElement.scrollHeight)));
+  await small.locator("[data-toc] a", { hasText: "RAID" }).click();
+  check("a contents link opens its folded section", await small.locator("section[id*=raid] details.chap-fold").evaluate((d) => d.open));
+  await small.getByRole("button", { name: "Open all sections" }).click();
+  check("open all sections works", (await small.locator("details.chap-fold:not([open])").count()) === 0); check("opened sections show their text", await small.evaluate(() => [...document.querySelectorAll("details.chap-fold > div")].every((e) => getComputedStyle(e).visibility === "visible"))); await small.close();
+
   const hero = m.locator(".hero");
   await hero.getByRole("button", { name: "Workflow Automation" }).click(); check("hero roles change the description", await hero.getByText("automation with Zapier").isVisible());
   await m.locator(".cmap").getByRole("button", { name: "Workflow Automation" }).click();

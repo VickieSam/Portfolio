@@ -9,7 +9,7 @@ export function Hero() {
   return (
     <section className="hero night">
       <div className="wrap hero-grid">
-        <h1 aria-label={site.name}><span className="w"><span>Effiong</span></span><span className="w"><span style={{ "--i": 2 } as React.CSSProperties}>Victory Edikan</span></span></h1>
+        <h1 aria-label={site.name}><span className="w"><span>Ef<span className="ff">f</span>iong</span></span><span className="w"><span style={{ "--i": 2 } as React.CSSProperties}>Victory Edikan</span></span></h1>
         <p className="hero-intro">{site.intro}</p>
       </div>
       <div className="hero-band">

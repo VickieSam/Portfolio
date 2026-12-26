@@ -17,7 +17,7 @@ export default function Simulation() {
       <PageHead title={c.title} lead={c.subtitle} back={{ href: "/project-administration", label: "PMO support" }} />
       <p className="sim-notice"><span className="wrap"><strong>This is a simulation.</strong> It is a professional-development exercise, not previous oil and gas employment. All registers, statuses and figures are illustrative.</span></p>
       <div className="wrap"><dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
-      <CaseBody body={c.body} parts={{
+      <CaseBody fold body={c.body} parts={{
         workflow: <Flow steps={steps("Receive information", "Review", "Register", "Document", "Assign", "Track", "Follow up", "Escalate where required", "Verify closure", "Archive")} />,
         meeting: <Flow title="Every meeting should clearly capture" steps={steps("Decision", "Action", "Owner", "Deadline", "Follow-up", "Closure")} />,
         milestones: <Milestones />, dashboard: <Dashboard />,

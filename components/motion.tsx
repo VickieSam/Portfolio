@@ -18,15 +18,17 @@ export function Motion() {
       requestAnimationFrame(step);
     };
     const io = new IntersectionObserver((es) => es.forEach((e) => {
-      // Anything already above the viewport is shown straight away, so jumping down the page never leaves gaps.
       if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
-      const el = e.target as HTMLElement; io.unobserve(el); el.classList.add("in"); if (el.hasAttribute("data-count")) count(el);
+      show(e.target as HTMLElement);
     }), { rootMargin: "0px 0px -8% 0px" });
     const seen = new WeakSet<Element>();
     const scan = () => main.querySelectorAll(sel).forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el); } });
+    const show = (el: HTMLElement) => { io.unobserve(el); el.classList.add("in"); if (el.hasAttribute("data-count")) count(el); };
     let frame = 0;
     const update = () => {
       frame = 0;
+      // The observer says nothing about blocks skipped by a fast jump, so show anything that is already above the screen.
+      main.querySelectorAll<HTMLElement>(sel).forEach((el) => { if (!el.classList.contains("in") && el.getBoundingClientRect().bottom < 0) show(el); });
       const y = scrollY, h = innerHeight, max = document.documentElement.scrollHeight - h;
       if (top.current) { top.current.style.setProperty("--p", String(max > 0 ? clamp(y / max) : 0)); top.current.classList.toggle("on", y > h * 0.9); top.current.tabIndex = y > h * 0.9 ? 0 : -1; }
       document.querySelectorAll<HTMLElement>("[data-fill]").forEach((p) => {
