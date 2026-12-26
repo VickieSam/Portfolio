@@ -39,7 +39,7 @@ export default function Home() {
         <Link className="text-link" href="/experience">Full professional experience</Link>
       </section>
       <section className="wrap block" aria-label="Recommendation">
-        {recommendations.slice(0, 1).map((r) => <figure key={r.name} className="quote" data-reveal=""><blockquote><p>“{r.short}”</p></blockquote><figcaption><strong>{r.name}</strong><Link className="text-link" href="/about#recommendation">Read the note</Link></figcaption></figure>)}
+        {recommendations.slice(0, 1).map((r) => <figure key={r.name} className="quote" data-reveal=""><blockquote><p>“{r.short}”</p></blockquote><figcaption><span className="who"><strong>{r.name}</strong>{r.role}</span><Link className="text-link" href="/about#recommendation">Read the full note</Link></figcaption></figure>)}
       </section>
       <section className="wrap block" aria-labelledby="pmo"><div className="sim-card" data-reveal="mask">
         <p className="tag">Simulated training exercise, not oil and gas employment</p>

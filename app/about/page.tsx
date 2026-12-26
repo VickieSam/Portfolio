@@ -35,7 +35,7 @@ export default function About() {
       </div>
       <section id="recommendation" className="wrap block note" aria-labelledby="note">
         <h2 id="note">A note of appreciation</h2>
-        {recommendations.map((r) => <figure key={r.name}><blockquote>{r.full.map((p, i) => <p key={i}>{i === 0 && "“"}{p}{i === r.full.length - 1 && "”"}</p>)}</blockquote><figcaption><strong>{r.name}</strong></figcaption></figure>)}
+        {recommendations.map((r) => <figure key={r.name}><blockquote>{r.full.map((p, i) => <p key={i}>{i === 0 && "“"}{p}{i === r.full.length - 1 && "”"}</p>)}</blockquote><figcaption className="who"><strong>{r.name}</strong>{r.role}</figcaption></figure>)}
       </section>
       <ContactBand />
     </>
