@@ -1,9 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { CaseBody } from "@/components/case-body";
 import { ContactBand } from "@/components/contact-band";
+import { Cover } from "@/components/cover";
 import { Flow } from "@/components/flow";
+import { Rise } from "@/components/type";
+import { WorkflowDemo } from "@/components/workflow-demo";
+import { themeOf, themeVars } from "@/content/covers";
 import { areas } from "@/content/site";
 import { getProjects, pageMeta } from "@/lib/content";
 
@@ -22,20 +27,31 @@ export default async function ProjectPage({ params }: Props) {
   const all = getProjects();
   const i = all.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
-  const p = all[i], next = all[(i + 1) % all.length];
+  const p = all[i], next = all[(i + 1) % all.length], prev = all[(i - 1 + all.length) % all.length], note = themeOf(slug).note;
   const facts: [string, string | undefined][] = [["Organisation", p.organisation], ["Project type", p.type], ["Timeline", p.timeline], ["My role", p.role], ["Reporting line", p.reporting], ["Delivery partner", p.partner], ["Areas of work", areas.filter((a) => p.areas.includes(a.id)).map((a) => a.label).join(", ")]];
   return (
-    <article>
-      <div className="wrap page-head"><p className="back"><Link href="/projects">All projects</Link></p><h1>{p.title}</h1><p className="subtitle">{p.subtitle}</p><p className="lead">{p.summary}</p></div>
-      <div className="wrap"><dl className="facts">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
-      {p.flow && <div className="wrap"><Flow {...p.flow} /></div>}
-      {p.image && <figure className="wrap shot"><Image src={p.image.src} alt={p.image.alt} width={655} height={347} sizes="(max-width: 700px) 100vw, 655px" /><figcaption>{p.image.caption}</figcaption></figure>}
+    <article className="case" style={themeVars(slug)}>
+      <style>{`:root{--head:${themeOf(slug).bg};--head-fg:${themeOf(slug).ink}}`}</style>
+      <header className="case-hero">
+        <div className="wrap">
+          <div className="case-title"><p className="back"><Link href="/projects">All projects</Link></p><Rise as="h1">{p.title}</Rise><p className="case-sub">{p.subtitle}</p></div>
+          <figure><ViewTransition name={`cover-${slug}`}><span className="case-art"><Cover slug={slug} className="live" /></span></ViewTransition>{note && <figcaption>{note}</figcaption>}</figure>
+        </div>
+      </header>
+      <div className="wrap case-lead"><p className="serif" data-reveal="">{p.summary}</p><dl className="facts">{facts.filter(([, v]) => v).map(([k, v], n) => <div key={k} data-reveal="" style={{ "--i": n } as React.CSSProperties}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      {slug === "rooted-journeys" ? (
+        <section className="night block-night" aria-labelledby="flow"><div className="wrap"><h2 id="flow" className="mid">{p.flow!.title}</h2><WorkflowDemo /></div></section>
+      ) : p.flow && <div className="case-flow"><div className="wrap"><Flow {...p.flow} /></div></div>}
+      {p.image && <figure className="wrap shot" data-reveal="mask"><Image src={p.image.src} alt={p.image.alt} width={655} height={347} sizes="(max-width: 700px) 100vw, 655px" /><figcaption>{p.image.caption}</figcaption></figure>}
       <CaseBody body={p.body} />
       <div className="wrap case-end">
         <section aria-labelledby="tools"><h2 id="tools">Tools and systems used</h2><ul className="tools">{p.tools.map((t) => <li key={t}>{t}</li>)}</ul></section>
-        {p.lesson && <section aria-labelledby="lesson"><h2 id="lesson">Professional takeaway</h2><p className="lesson">{p.lesson}</p></section>}
+        {p.lesson && <section aria-labelledby="lesson"><h2 id="lesson">Professional takeaway</h2><p className="serif">{p.lesson}</p></section>}
       </div>
-      <nav className="wrap next" aria-label="Next project"><Link href={`/projects/${next.slug}`}><span>Next project</span><strong>{next.title}</strong></Link></nav>
+      <nav className="next" aria-label="More projects" style={themeVars(next.slug)}>
+        <Link href={`/projects/${next.slug}`} data-cursor="Open case study"><span className="wrap"><span><span>Next project</span><strong>{next.title}</strong></span><ViewTransition name={`cover-${next.slug}`}><span className="next-art"><Cover slug={next.slug} /></span></ViewTransition></span></Link>
+        <p className="wrap"><Link href={`/projects/${prev.slug}`}>Previous project: {prev.title}</Link></p>
+      </nav>
       <ContactBand />
     </article>
   );

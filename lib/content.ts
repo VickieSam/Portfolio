@@ -23,7 +23,7 @@ export function getProjects(): Project[] {
   }).sort((a, b) => a.order - b.order);
 }
 
-export const toRow = ({ slug, title, subtitle, areas }: Project) => ({ slug, title, subtitle, areas });
+export const toRow = ({ slug, title, subtitle, areas, organisation, timeline }: Project) => ({ slug, title, subtitle, areas, organisation, timeline });
 
 export const getSimulation = () => {
   const { data, content } = matter(fs.readFileSync(path.join(process.cwd(), "content/simulation.md"), "utf8"));
@@ -33,9 +33,9 @@ export const getSimulation = () => {
 export const slugify = (s: string) => s.toLowerCase().replace(/&amp;|&/g, "and").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** Turns markdown into HTML with heading anchors and labelled tables. */
-export function toHtml(md: string) {
+export function toHtml(md: string, title = "") {
   const r = new Renderer();
-  let last = "";
+  let last = title;
   r.heading = function ({ tokens, depth }) {
     const t = this.parser.parseInline(tokens);
     last = t.replace(/<[^>]+>/g, "");
@@ -51,6 +51,16 @@ export function toHtml(md: string) {
   return marked.parse(md, { renderer: r, async: false }) as string;
 }
 
+/** Splits a case study into chapters at each "## " heading. */
+export function chapters(md: string) {
+  return md.split(/^(?=## )/m).filter((x) => x.trim()).map((part) => {
+    const [, text = ""] = part.match(/^## (.+)$/m) ?? [];
+    const id = slugify(text);
+    const kind = /^outcomes/.test(id) ? "outcomes" : /objective|purpose/.test(id) ? "objective" : /risk|mitigation/.test(id) ? "risks" : "plain";
+    return { id, title: text, kind, body: part.replace(/^## .+\n/, "") };
+  });
+}
+
 export const headings = (md: string) => [...md.matchAll(/^## (.+)$/gm)].map((m) => ({ id: slugify(m[1]), text: m[1] }));
 
 export const pageMeta = (title: string, description: string, url: string) => ({
@@ -58,3 +68,6 @@ export const pageMeta = (title: string, description: string, url: string) => ({
   openGraph: { title: `${title} | Effiong Victory Edikan`, description, url, type: "website" as const, siteName: "Effiong Victory Edikan", locale: "en_GB", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Effiong Victory Edikan" }] },
 });
 export { siteUrl };
+
+/** The right-hand side of the capability map: every project, then the labelled simulation. */
+export const mapTargets = () => [...getProjects().map(({ slug, title }) => ({ slug, title })), { slug: "simulation", title: "Oil & Gas simulation" }];

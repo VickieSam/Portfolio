@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ContactBand } from "@/components/contact-band";
+import { PageHead } from "@/components/page-head";
+import { Fill } from "@/components/type";
 import { education } from "@/content/experience";
 import { pageMeta } from "@/lib/content";
 
@@ -10,12 +12,12 @@ const strengths = ["Executive judgement, discretion and confidentiality", "Organ
 export default function About() {
   return (
     <>
-      <div className="wrap page-head"><h1>I turn business priorities into structured execution</h1></div>
+      <PageHead title="I turn business priorities into structured execution" />
+      <section className="statement wrap" aria-label="Summary"><Fill>I am an operations and executive support professional with experience supporting CEOs, founders and leadership teams across technology, hospitality, entertainment, fashion and service-based businesses.</Fill></section>
       <div className="wrap about">
         <div className="prose">
-          <p className="lead">I am an operations and executive support professional with experience supporting CEOs, founders and leadership teams across technology, hospitality, entertainment, fashion and service-based businesses.</p>
           <p>I have worked mainly in lean and growing businesses. I manage executive priorities, coordinate meetings and business communications, prepare reports and proposals, maintain operational documentation, and track deliverables through to completion.</p>
-          <h2>How I support leaders</h2>
+          <h2 data-reveal="">How I support leaders</h2>
           <p>I focus on understanding leadership priorities, organising information, anticipating requirements and ensuring that tasks and deliverables receive consistent attention. That has included coordinating an 11-business-unit hospitality and leisure portfolio, helping manage a care-technology pipeline of 166 prospective customers, and finding a replacement caterer when a supplier cancelled 48 hours before an event.</p>
           <h2>What I believe about operations</h2>
           <p>Sustainable business growth is built on strong operational foundations. Effective execution requires clear processes, accountable teams, structured communication, customer awareness, and continuous improvement. My approach combines strategic thinking with practical execution to create systems that improve efficiency and strengthen collaboration.</p>
@@ -25,7 +27,7 @@ export default function About() {
           <p>I work effectively in remote and cross-functional environments, balancing independent execution with clear communication, accountability and timely escalation. I am comfortable coordinating across UK, European and US business hours, and have supported a US creative agency remotely on EST hours.</p>
         </div>
         <aside>
-          <h2>Professional strengths</h2><ul>{strengths.map((s) => <li key={s}>{s}</li>)}</ul>
+          <h2>Professional strengths</h2><ul className="ruled">{strengths.map((s) => <li key={s}>{s}</li>)}</ul>
           <h2>Education</h2><p>{education.degree}<br />{education.school}, {education.years}</p><p>{education.service}</p>
           <Link className="text-link" href="/experience">See my experience</Link>
         </aside>

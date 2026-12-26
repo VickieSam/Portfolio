@@ -1,8 +1,11 @@
-import Link from "next/link";
+import { CapabilityMap } from "@/components/capability-map";
 import { ContactBand } from "@/components/contact-band";
 import { Flow } from "@/components/flow";
+import { PageHead } from "@/components/page-head";
+import { ToolExplorer } from "@/components/tool-explorer";
+import { Rise } from "@/components/type";
 import { expertise, tools, workflow } from "@/content/expertise";
-import { pageMeta } from "@/lib/content";
+import { getProjects, mapTargets, pageMeta } from "@/lib/content";
 
 export const metadata = pageMeta("Expertise, Tools and Workflow", "Business operations, executive support, project administration, PMO support, process improvement and workflow automation, with the tools behind them.", "/expertise");
 
@@ -14,19 +17,20 @@ const steps = [
   { name: "Close and report", detail: "Confirm completion, file the record, update leadership." },
 ];
 
-export default function Expertise() {
+export default function ExpertisePage() {
+  const projects = getProjects();
+  const groups = tools.map((g) => ({ ...g, items: g.items.map(({ name, use, match }) => { const re = new RegExp(match ?? name.replace(".", "\\."), "i"); return { name, use, projects: projects.filter((p) => p.tools.some((t) => re.test(t))).map(({ slug, title }) => ({ slug, title })) }; }) }));
   return (
     <>
-      <div className="wrap page-head"><h1>Expertise</h1><p className="lead">I combine administrative discipline, project coordination and digital tools, so leaders can see what is happening and trust that it will be followed through.</p>
-        <ul className="jump"><li><a href="#capabilities">Capabilities</a></li><li><a href="#workflow">Workflow and productivity</a></li><li><a href="#tools">Tools</a></li></ul></div>
-      <div className="wrap capabilities" id="capabilities">{expertise.map((e) => (
-        <section key={e.title}><h2>{e.title}</h2><div><p>{e.text}</p><ul>{e.items.map((i) => <li key={i}>{i}</li>)}</ul>{e.link && <Link className="text-link" href={e.link.href}>{e.link.label}</Link>}</div></section>))}</div>
-      <section className="band" id="workflow" aria-labelledby="wf"><div className="wrap">
-        <div className="section-head"><h2 id="wf">How I approach work</h2><p>Requests, decisions and actions go through the same steps. That is what makes progress visible.</p></div>
+      <PageHead title="Expertise" lead="I combine administrative discipline, project coordination and digital tools, so leaders can see what is happening and trust that it will be followed through.">
+        <ul className="jump"><li><a href="#capabilities">Capabilities</a></li><li><a href="#workflow">Workflow and productivity</a></li><li><a href="#tools">Tools</a></li></ul></PageHead>
+      <section className="wrap block" id="capabilities" aria-label="Capabilities"><CapabilityMap items={expertise} targets={mapTargets()} /></section>
+      <section className="night block-night" id="workflow" aria-labelledby="wf"><div className="wrap">
+        <div className="section-head"><Rise id="wf">How I approach work</Rise><p>Requests, decisions and actions go through the same steps. That is what makes progress visible.</p></div>
         <Flow steps={steps} />
-        <dl className="pillars">{workflow.map((w) => <div key={w.title}><dt>{w.title}</dt><dd>{w.text}</dd></div>)}</dl>
+        <dl className="pillars">{workflow.map((w, i) => <div key={w.title} data-reveal="" style={{ "--i": i % 2 } as React.CSSProperties}><dt>{w.title}</dt><dd>{w.text}</dd></div>)}</dl>
       </div></section>
-      <section className="wrap block" id="tools" aria-labelledby="tl"><h2 id="tl">Tools</h2><div className="tool-groups">{tools.map((t) => <section key={t.group}><h3>{t.group}</h3><div><ul className="tools">{t.items.map((i) => <li key={i}>{i}</li>)}</ul>{t.note && <p className="small">{t.note}</p>}</div></section>)}</div></section>
+      <section className="wrap block" id="tools" aria-labelledby="tl"><div className="section-head"><Rise id="tl">Tools</Rise><p>Choose a tool to see what I use it for and where it appears in my projects.</p></div><ToolExplorer groups={groups} /></section>
       <ContactBand />
     </>
   );

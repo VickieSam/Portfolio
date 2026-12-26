@@ -1,6 +1,6 @@
 # Portfolio website
 
-Next.js, TypeScript and plain CSS. Every page is pre-built, so it loads fast. The only server code is the contact form.
+Next.js, TypeScript and plain CSS, with no animation library. Every page is pre-built, so it loads fast. The only server code is the contact form.
 
 ## Update the content
 
@@ -19,6 +19,14 @@ Edit a file on GitHub (open it, press the pencil icon, then "Commit changes"). V
 | Images | `public/work` and `public/certificates` |
 
 The number of projects is also written in words in `app/page.tsx` and `app/projects/page.tsx`.
+
+## Design
+
+- Colours, type and layout: `app/globals.css`. The main colours are at the top.
+- Project colours and cover notes: `content/covers.ts`. The artwork is drawn in `components/cover.tsx`, and each cover counts something true about its project. A new project gets a plain cover until you add one.
+- Which projects each capability links to, and what each tool is used for: `content/expertise.ts`.
+- Scroll effects, counters and the back-to-top ring: `components/motion.tsx`. The hero threads: `components/threads.tsx`. Both respect the visitor's reduced-motion setting.
+- The previous design is kept on the `previous-design` branch.
 
 ## Settings (Vercel, Settings, Environment Variables)
 

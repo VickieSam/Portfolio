@@ -1,0 +1,66 @@
+"use client";
+import { useEffect, useRef } from "react";
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+/** One small motion layer for the whole site: reveals, counters, scroll-linked text, magnetic buttons, cursor label, progress ring. */
+export function Motion() {
+  const top = useRef<HTMLButtonElement>(null), tip = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const main = document.getElementById("main")!;
+    const sel = "[data-reveal],[data-rise],[data-count]";
+    const count = (el: HTMLElement) => {
+      const full = el.textContent!, end = parseFloat(full), unit = full.replace(/^[\d.]+/, "");
+      if (calm || !end) return;
+      const t0 = performance.now();
+      const step = (t: number) => { const k = clamp((t - t0) / 1100); el.textContent = k < 1 ? Math.round(end * (1 - (1 - k) ** 3)) + unit : full; if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      // Anything already above the viewport is shown straight away, so jumping down the page never leaves gaps.
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+      const el = e.target as HTMLElement; io.unobserve(el); el.classList.add("in"); if (el.hasAttribute("data-count")) count(el);
+    }), { rootMargin: "0px 0px -8% 0px" });
+    const seen = new WeakSet<Element>();
+    const scan = () => main.querySelectorAll(sel).forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el); } });
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = scrollY, h = innerHeight, max = document.documentElement.scrollHeight - h;
+      if (top.current) { top.current.style.setProperty("--p", String(max > 0 ? clamp(y / max) : 0)); top.current.classList.toggle("on", y > h * 0.9); top.current.tabIndex = y > h * 0.9 ? 0 : -1; }
+      document.querySelectorAll<HTMLElement>("[data-fill]").forEach((p) => {
+        const b = p.getBoundingClientRect(), k = calm ? 1 : clamp((h * 0.82 - b.top) / (b.height + h * 0.32)), on = Math.ceil(k * p.children.length);
+        for (let i = 0; i < p.children.length; i++) p.children[i].classList.toggle("lit", i < on);
+      });
+      document.querySelectorAll<HTMLElement>("[data-spine]").forEach((s) => { const b = s.getBoundingClientRect(); s.style.setProperty("--p", String(clamp((h * 0.55 - b.top) / b.height))); });
+      const marks = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
+      if (marks.length) { const here = marks.filter((m) => m.getBoundingClientRect().top < h * 0.4).pop() ?? marks[0]; document.querySelectorAll<HTMLAnchorElement>("[data-toc] a").forEach((a) => { if (a.hash === `#${here.id}`) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
+    };
+    const ask = () => { frame ||= requestAnimationFrame(update); };
+    const mo = new MutationObserver(() => { scan(); ask(); });
+    scan(); update(); mo.observe(main, { childList: true, subtree: true });
+    addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches && !calm;
+    let pulled: HTMLElement | null = null;
+    const move = (e: PointerEvent) => {
+      const t = e.target as Element, mag = t.closest?.<HTMLElement>("[data-magnetic]") ?? null, label = t.closest?.<HTMLElement>("[data-cursor]")?.dataset.cursor;
+      if (pulled && pulled !== mag) pulled.style.translate = "";
+      if (mag) { const b = mag.getBoundingClientRect(); mag.style.translate = `${(e.clientX - b.left - b.width / 2) * 0.16}px ${(e.clientY - b.top - b.height / 2) * 0.28}px`; }
+      pulled = mag;
+      if (tip.current) { tip.current.classList.toggle("on", !!label); if (label) { tip.current.textContent = label; tip.current.style.transform = `translate(${e.clientX + 18}px,${e.clientY + 18}px)`; } }
+    };
+    const hide = () => tip.current?.classList.remove("on");
+    if (fine) { document.addEventListener("pointermove", move, { passive: true }); document.addEventListener("click", hide); addEventListener("scroll", hide, { passive: true }); }
+    return () => { io.disconnect(); mo.disconnect(); cancelAnimationFrame(frame); removeEventListener("scroll", ask); removeEventListener("resize", ask); document.removeEventListener("pointermove", move); document.removeEventListener("click", hide); removeEventListener("scroll", hide); };
+  }, []);
+  return (
+    <>
+      <button ref={top} className="to-top" tabIndex={-1} aria-label="Back to top" onClick={() => { scrollTo({ top: 0 }); document.getElementById("main")?.focus({ preventScroll: true }); }}>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" /><circle className="ring" cx="24" cy="24" r="21" pathLength="1" /><path d="M17 26l7-7 7 7" /></svg>
+      </button>
+      <span ref={tip} className="cursor-tip" aria-hidden="true" />
+    </>
+  );
+}

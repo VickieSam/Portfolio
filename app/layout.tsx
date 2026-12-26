@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/mona-sans/wdth.css";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { Motion } from "@/components/motion";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
+
+const display = localFont({ src: "../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2", weight: "200 900", variable: "--sans", adjustFontFallback: false, declarations: [{ prop: "font-stretch", value: "75% 125%" }] });
+const serif = localFont({ src: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2", weight: "200 800", variable: "--serif", adjustFontFallback: "Times New Roman" });
 
 const description = "Business operations and executive support professional in Lagos, working with international teams on project administration, PMO support and workflow automation.";
 
@@ -16,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { title: site.name, description, url: "/", siteName: site.name, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#2b1640" };
+export const viewport: Viewport = { themeColor: "#1b0f24" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const person = {
@@ -27,12 +31,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     knowsAbout: ["Business operations", "Executive support", "Project administration", "PMO support", "Workflow automation", "Process improvement", "Product operations"],
   };
   return (
-    <html lang="en-GB" data-scroll-behavior="smooth">
+    <html lang="en-GB" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <a href="#main" className="skip">Skip to main content</a>
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
+        <Motion />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       </body>
     </html>

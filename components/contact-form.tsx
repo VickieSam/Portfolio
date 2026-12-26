@@ -38,7 +38,7 @@ export function ContactForm() {
     <div className="notice good" role="status">
       <h2>Message sent</h2>
       <p>Your message is on its way to my inbox. I will reply to the email address you gave.</p>
-      <button className="button quiet" onClick={() => { started.current = 0; setState("idle"); }}>Send another message</button>
+      <button className="button dark" onClick={() => { started.current = 0; setState("idle"); }}>Send another message</button>
     </div>
   );
 
@@ -52,7 +52,7 @@ export function ContactForm() {
       <div><label htmlFor="message">Message</label><textarea {...field("message")} rows={7} maxLength={5000} />{error("message")}</div>
       <div className="trap" aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
       {state === "failed" && <div className="notice bad" role="alert"><p>{problem} You can also reach me by {site.email ? <a href={`mailto:${site.email}`}>email</a> : <LinkedInLink>LinkedIn message</LinkedInLink>}.</p></div>}
-      <button className="button" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send message"}</button>
+      <button className="button gold" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

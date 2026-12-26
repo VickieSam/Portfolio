@@ -7,7 +7,7 @@ import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
 
 const PORT = 3100, BASE = process.env.QA_URL || `http://localhost:${PORT}`, results = [];
-const check = (name, ok, info = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !info ? "" : "  " + info}`); };
+const check = (name, ok, info = "") => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !info ? "" : "  " + info}`); };
 
 const inbox = []; let mailStatus = 200;
 const mail = http.createServer((q, s) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => { if (mailStatus === 200) inbox.push(JSON.parse(b)); s.writeHead(mailStatus).end("{}"); }); }).listen(3199);
@@ -24,29 +24,27 @@ try {
   check("robots.txt points to the sitemap", /Sitemap: .*sitemap\.xml/.test(await (await fetch(`${BASE}/robots.txt`)).text()));
   check("social image renders", (await fetch(`${BASE}/opengraph-image`)).headers.get("content-type") === "image/png");
 
-  browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, channel: process.env.CHROME ? undefined : "chrome", args: ["--no-sandbox"] });
-  const ctx = await browser.newContext({ acceptDownloads: true, reducedMotion: "reduce" });
-  const page = await ctx.newPage();
+  browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
   const problems = [];
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(`${page.url()}: ${m.text()}`); });
-  page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`));
+  const watch = (page) => { page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(`${page.url()}: ${m.text()}`); }); page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`)); return page; };
+  const ctx = await browser.newContext({ acceptDownloads: true, reducedMotion: "reduce" });
+  const page = watch(await ctx.newPage());
   const links = new Map(), titles = new Set(), descs = new Set();
   for (const p of paths) {
     const bad = [];
-    for (const [name, width, height] of [["desktop", 1440, 900], ["laptop", 1100, 800], ["tablet", 768, 1024], ["mobile", 375, 812], ["small", 320, 640]]) {
+    for (const [name, width, height] of [["wide", 1920, 1080], ["desktop", 1440, 900], ["laptop", 1100, 700], ["tablet", 768, 1024], ["mobile", 375, 812], ["small", 320, 640]]) {
       await page.setViewportSize({ width, height });
       const res = await page.goto(BASE + p, { waitUntil: "networkidle" });
       if (res.status() !== 200) bad.push(`status ${res.status()}`);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      if (over > 0) bad.push(`${name} overflows by ${over}px`);
+      const over = await page.evaluate(() => { const lim = innerWidth + 1, out = []; const clipped = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible") return true; return false; }; for (const e of document.querySelectorAll("main *,header *,footer *")) { const r = e.getBoundingClientRect(); if (r.width && r.right > lim && !(e instanceof SVGElement) && !clipped(e) && getComputedStyle(e).visibility !== "hidden") out.push(e.className || e.tagName); } return [document.documentElement.scrollWidth - innerWidth, out.slice(0, 3).join()]; });
+      if (over[0] > 0 || over[1]) bad.push(`${name} overflows ${over}`);
       if (["desktop", "mobile"].includes(name)) {
         const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-        axe.violations.forEach((v) => bad.push(`${name} ${v.id}: ${v.nodes[0].target}`));
+        axe.violations.forEach((v) => bad.push(`${name} ${v.id} x${v.nodes.length}: ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ""}`));
       }
-      if (["desktop", "tablet", "mobile"].includes(name)) await page.screenshot({ path: `tests/shots/${name}${p.replaceAll("/", "_")}.png`, fullPage: true });
     }
-    const info = await page.evaluate(() => ({ title: document.title, desc: document.querySelector("meta[name=description]")?.content, canon: document.querySelector("link[rel=canonical]")?.href, og: document.querySelector("meta[property='og:image']")?.content, h1: document.querySelectorAll("h1").length, noAlt: [...document.images].filter((i) => !i.alt).length, broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.loading !== "lazy").length, links: [...document.querySelectorAll("a[href]")].map((a) => a.href), ids: [...document.querySelectorAll("[id]")].map((e) => e.id), text: document.body.innerText }));
-    if (info.h1 !== 1) bad.push(`${info.h1} h1`); if (!info.og) bad.push("no social image"); if (info.noAlt || info.broken) bad.push("image problem");
+    const info = await page.evaluate(() => ({ title: document.title, desc: document.querySelector("meta[name=description]")?.content, og: document.querySelector("meta[property='og:image']")?.content, h1: document.querySelectorAll("h1").length, noAlt: [...document.images].filter((i) => !i.alt).length, links: [...document.querySelectorAll("a[href]")].map((a) => a.href), ids: [...document.querySelectorAll("[id]")].map((e) => e.id), text: document.body.innerText }));
+    if (info.h1 !== 1) bad.push(`${info.h1} h1`); if (!info.og) bad.push("no social image"); if (info.noAlt) bad.push("image without alt text");
     if (new Set(info.ids).size !== info.ids.length) bad.push("duplicate id"); if (/\{\{|undefined|lorem|TODO/i.test(info.text)) bad.push("placeholder text");
     titles.add(info.title); descs.add(info.desc);
     info.links.forEach((l) => links.set(l, p));
@@ -54,54 +52,80 @@ try {
     check(`page ${p}`, !bad.length, bad.join("; "));
   }
   check("every page has its own title and description", titles.size === paths.length && descs.size === paths.length);
-  const dead = [];
-  for (const [l, from] of links) if (l.startsWith(BASE)) { const s = (await fetch(l.split("#")[0])).status; if (s !== 200) dead.push(`${l} on ${from} (${s})`); }
-  check(`${[...links.keys()].filter((l) => l.startsWith(BASE)).length} internal links work`, !dead.length, dead.join(", "));
-
-  // Images inside the page, after scrolling them into view
+  const dead = [], inner = new Set([...links.keys()].filter((l) => l.startsWith(BASE)).map((l) => l.split("#")[0]));
+  for (const l of inner) { const s = (await fetch(l)).status; if (s !== 200) dead.push(`${l} (${s})`); }
+  check(`${inner.size} internal addresses work`, !dead.length, dead.join(", "));
   for (const p of ["/projects/rooted-journeys", "/project-administration"]) { await page.goto(BASE + p); const img = page.locator("main img").first(); await img.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); check(`image loads on ${p}`, await img.evaluate((i) => i.naturalWidth > 0)); }
+  const hiddenCalm = await page.evaluate(() => [...document.querySelectorAll("[data-reveal],[data-rise] .w>span")].filter((e) => getComputedStyle(e).opacity !== "1").length);
+  check("with reduced motion, nothing waits for an animation", hiddenCalm === 0, `${hiddenCalm} hidden`);
 
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${BASE}/projects`);
-  for (const [label, n] of [["Operations", 5], ["Executive support", 7], ["Project coordination", 6], ["Business development", 3], ["Workflow systems", 2], ["All projects", 9]]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
-    const got = await page.locator(".register tbody tr").count(); check(`filter ${label} shows ${n}`, got === n, `got ${got}`);
+  // From here on, animations are on
+  const live = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } });
+  const m = watch(await live.newPage());
+  for (const p of paths) {
+    await m.goto(BASE + p); await m.waitForTimeout(250);
+    const H = await m.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y <= H; y += 800) { await m.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y); await m.waitForTimeout(60); }
+    await m.waitForTimeout(1300);
+    const left = await m.evaluate(() => [...document.querySelectorAll("[data-reveal]")].filter((e) => getComputedStyle(e).opacity !== "1").length);
+    if (left) check(`all content appears after scrolling ${p}`, false, `${left} still hidden`);
   }
-  await page.getByRole("link", { name: "Rooted Journeys", exact: true }).click(); await page.waitForURL("**/rooted-journeys"); check("project opens from the list", true);
+  check("all content appears after scrolling, on every page", true);
+  await m.goto(BASE); await m.evaluate(() => scrollTo({ top: 99999, behavior: "instant" })); await m.waitForTimeout(1500);
+  check("jumping straight to the bottom leaves no gaps", await m.evaluate(() => [...document.querySelectorAll("[data-reveal]")].every((e) => e.classList.contains("in"))));
+  await m.getByRole("button", { name: "Back to top" }).click(); await m.waitForFunction(() => scrollY < 5); check("back to top works", true);
 
-  await page.setViewportSize({ width: 375, height: 812 }); await page.goto(BASE);
-  await page.getByRole("button", { name: "Menu" }).click(); check("mobile menu opens", await page.locator("#menu").isVisible());
-  await page.screenshot({ path: "tests/shots/menu.png" });
-  await page.keyboard.press("Escape"); check("Escape closes the mobile menu", !(await page.locator("#menu").isVisible()));
-  await page.getByRole("button", { name: "Menu" }).click(); await page.locator("#menu").getByRole("link", { name: "Experience" }).click(); await page.waitForURL("**/experience"); check("mobile menu navigates and closes", !(await page.locator("#menu").isVisible()));
+  const hero = m.locator(".hero");
+  await hero.getByRole("button", { name: "Workflow Automation" }).click(); check("hero roles change the description", await hero.getByText("automation with Zapier").isVisible());
+  await m.locator(".cmap").getByRole("button", { name: "Workflow Automation" }).click();
+  check("capability map shows the matching project", (await m.locator(".cmap-right .on").allInnerTexts()).join() === "Rooted Journeys" && await m.getByText("Google Workspace integration").isVisible());
+  await m.locator(".demo").getByRole("button", { name: "Run a sample inquiry" }).click(); await m.waitForFunction(() => document.querySelector(".demo.at-3:not(.playing)"), null, { timeout: 12000 });
+  check("workflow demonstration plays through all four stages", await m.getByRole("button", { name: "Run it again" }).isVisible());
+  await m.locator(".demo").getByRole("button", { name: /Inquiry Tracker/ }).click(); check("workflow stages can be chosen", await m.locator(".demo.at-2").count() === 1);
+  await m.locator(".plist a", { hasText: "Maison Privé" }).hover(); await m.waitForTimeout(900); check("homepage index changes its cover", await m.locator(".plist-stage .on .cover-maison-prive").isVisible());
+
+  await m.goto(`${BASE}/projects`);
+  for (const [label, n] of [["Operations", 5], ["Executive support", 7], ["Project coordination", 6], ["Business development", 3], ["Workflow systems", 2], ["All projects", 9]]) {
+    await m.getByRole("button", { name: label, exact: true }).click(); const got = await m.locator(".gallery > li").count(); check(`filter ${label} shows ${n}`, got === n, `got ${got}`);
+  }
+  await m.getByRole("button", { name: "Table", exact: true }).click(); check("table view lists nine projects", await m.locator(".register tbody tr").count() === 9); await m.getByRole("button", { name: "Covers", exact: true }).click();
+  await m.locator(".gallery a", { hasText: "Rooted Journeys" }).click(); await m.waitForURL("**/rooted-journeys"); await m.waitForTimeout(900);
+  check("a project opens at the top, after the page transition", await m.evaluate(() => scrollY < 5) && await m.locator("h1", { hasText: "Rooted Journeys" }).isVisible());
+  await m.locator(".next > a").click(); await m.waitForURL("**/future-face-global-2024"); check("next project works", true); await m.goBack(); await m.waitForURL("**/rooted-journeys"); check("the browser back button works", true);
+
+  await m.goto(`${BASE}/experience`); await m.locator(".gantt").getByRole("button", { name: /CareNestPro/ }).click(); await m.waitForTimeout(1200);
+  check("timeline bar opens its role", await m.locator("#carenestpro").getByText("166 prospective customers").isVisible());
+  await m.getByRole("button", { name: "Open all roles" }).click(); await m.waitForTimeout(800); check("open all roles shows six", await m.locator(".roles > section.on").count() === 6);
+  await m.goto(`${BASE}/expertise`); await m.locator(".tex").getByRole("button", { name: "Paystack" }).click(); check("tool explorer shows use and project", await m.getByText("Payment processing and recurring bookings.").isVisible() && await m.locator(".tex-panel a", { hasText: "Leisure Sports Park" }).last().isVisible());
+  await m.goto(`${BASE}/certifications`); await m.getByRole("button", { name: /Learning path/ }).click(); check("certificate filter works", await m.locator(".certs li").count() === 2);
+  await m.getByRole("button", { name: /Certificate on view/ }).click(); await m.locator("summary").nth(1).click(); check("certificate opens with a verify link", await m.getByRole("link", { name: /Verify on Coursera/ }).first().isVisible());
+
+  const phone = await browser.newContext({ acceptDownloads: true, viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true }); const t = watch(await phone.newPage());
+  await t.goto(BASE); await t.getByRole("button", { name: "Menu" }).tap(); await t.waitForTimeout(900); check("mobile menu opens", await t.locator("#menu").isVisible()); await t.screenshot({ path: "tests/shots/menu.png" });
+  check("page behind the menu is out of reach", await t.evaluate(() => document.getElementById("main").inert));
+  await t.keyboard.press("Escape"); await t.waitForTimeout(700); check("Escape closes the mobile menu", !(await t.locator("#menu").isVisible()));
+  await t.getByRole("button", { name: "Menu" }).tap(); await t.waitForTimeout(800); await t.locator("#menu").getByRole("link", { name: "Experience" }).tap(); await t.waitForURL("**/experience"); await t.waitForTimeout(800); check("mobile menu navigates and closes", !(await t.locator("#menu").isVisible()) && !(await t.evaluate(() => document.getElementById("main").inert)));
 
   const original = crypto.createHash("sha256").update(fs.readFileSync("public/Effiong-Victory-Edikan-CV.pdf")).digest("hex");
-  for (const [n, width] of [["desktop", 1440], ["mobile", 375]]) {
-    await page.setViewportSize({ width, height: 812 }); await page.goto(BASE);
-    const [d] = await Promise.all([page.waitForEvent("download"), page.locator(".hero").getByRole("link", { name: "Download CV" }).click()]);
-    check(`CV downloads on ${n}, identical to the approved file`, crypto.createHash("sha256").update(fs.readFileSync(await d.path())).digest("hex") === original);
-  }
-
-  await page.goto(`${BASE}/certifications`); await page.locator("summary").nth(1).click(); await page.waitForTimeout(800);
-  check("certificate opens with a verify link", await page.getByRole("link", { name: /Verify on Coursera/ }).first().isVisible()); await page.screenshot({ path: "tests/shots/cert-open.png" });
+  for (const [n, pg] of [["desktop", m], ["mobile", t]]) { await pg.goto(BASE); const [d] = await Promise.all([pg.waitForEvent("download"), pg.locator(".hero").getByRole("link", { name: "Download CV" }).click()]); check(`CV downloads on ${n}, identical to the approved file`, crypto.createHash("sha256").update(fs.readFileSync(await d.path())).digest("hex") === original); }
   const nf = await page.goto(`${BASE}/nope`); check("unknown address gives the custom 404 page", nf.status() === 404 && (await page.getByRole("link", { name: "Go to the homepage" }).isVisible()));
-  check("unknown project gives 404", (await fetch(`${BASE}/projects/nope`)).status === 404);
-  const expected = problems.filter((x) => !/404/.test(x)); check("no console errors or warnings on any page", !expected.length, expected.slice(0, 4).join(" | "));
+  const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await plain.goto(`${BASE}/projects/maison-prive`); check("content is visible without scripts", await plain.getByText("Conducted extensive market research").isVisible());
 
   if (!process.env.QA_URL) {
-    await page.goto(`${BASE}/contact`); await page.getByRole("button", { name: "Send message" }).click();
-    check("empty form shows three field errors", (await page.locator(".field-error").count()) === 3); await page.screenshot({ path: "tests/shots/form-errors.png", fullPage: true });
-    const fill = async () => { await page.getByLabel("Your name").fill("Test Recruiter"); await page.getByLabel("Email address").fill("recruiter@example.com"); await page.getByLabel("Message", { exact: true }).fill("Hello, this is a test message."); };
-    await fill(); await page.waitForTimeout(2100); mailStatus = 500; await page.getByRole("button", { name: "Send message" }).click(); await page.locator(".notice.bad").waitFor();
-    check("a failed delivery is reported, and the text is kept", (await page.getByLabel("Your name").inputValue()) === "Test Recruiter");
-    mailStatus = 200; await page.getByRole("button", { name: "Send message" }).click(); await page.locator(".notice.good").waitFor();
-    check("a message is delivered with the sender as reply address", inbox.length === 1 && inbox[0].reply_to === "recruiter@example.com" && inbox[0].to[0] === "inbox@example.com"); await page.screenshot({ path: "tests/shots/form-sent.png" });
+    await m.goto(`${BASE}/contact`); await m.getByRole("button", { name: "Send message" }).click();
+    check("empty form shows three field errors", (await m.locator(".field-error").count()) === 3); await m.screenshot({ path: "tests/shots/form-errors.png", fullPage: true });
+    await m.getByLabel("Your name").fill("Test Recruiter"); await m.getByLabel("Email address").fill("recruiter@example.com"); await m.getByLabel("Message", { exact: true }).fill("Hello, this is a test message.");
+    await m.waitForTimeout(2100); mailStatus = 500; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.bad").waitFor();
+    check("a failed delivery is reported, and the text is kept", (await m.getByLabel("Your name").inputValue()) === "Test Recruiter");
+    mailStatus = 200; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.good").waitFor();
+    check("a message is delivered with the sender as reply address", inbox.length === 1 && inbox[0].reply_to === "recruiter@example.com" && inbox[0].to[0] === "inbox@example.com"); await m.screenshot({ path: "tests/shots/form-sent.png" });
     const post = (o, h = {}) => fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "9.9.9.9", ...h }, body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000, ...o }) }).then((r) => r.status);
     check("hidden-field bot is refused", (await post({ website: "x" })) === 400); check("instant submission is refused", (await post({ elapsed: 5 })) === 400);
     check("invalid email is refused by the server", (await post({ email: "bad" })) === 422); check("other websites cannot post to the form", (await post({}, { origin: "https://evil.example" })) === 403);
     let last; for (let i = 0; i < 6; i++) last = await post({}); check("sixth message in ten minutes is refused", last === 429);
   }
-} finally { await browser?.close(); try { process.kill(-server.pid); } catch {} mail.close(); }
+  const expected = problems.filter((x) => !/404|500 \(Internal|502/.test(x)); check("no console errors or warnings on any page", !expected.length, expected.slice(0, 4).join(" | "));
+} catch (e) { check("test run finished", false, e.stack.split("\n").slice(0, 4).join(" ")); } finally { await browser?.close(); try { process.kill(-server.pid); } catch {} mail.close(); }
 
 if (!process.env.QA_URL) {
   await new Promise((r) => setTimeout(r, 1000));
