@@ -1,0 +1,60 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { marked, Renderer } from "marked";
+import { siteUrl } from "./site-url";
+
+export type Step = { name: string; detail?: string };
+export type Project = {
+  slug: string; order: number; title: string; subtitle: string; organisation: string; type: string; timeline?: string;
+  reporting?: string; partner?: string; role: string; summary: string; areas: string[]; tools: string[]; lesson?: string;
+  flow?: { title: string; kind: "sequence" | "parallel"; steps: Step[] };
+  image?: { src: string; alt: string; caption: string };
+  body: string;
+};
+
+const dir = path.join(process.cwd(), "content/projects");
+
+export function getProjects(): Project[] {
+  return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map((file) => {
+    const { data, content } = matter(fs.readFileSync(path.join(dir, file), "utf8"));
+    const flow = data.flow && { ...data.flow, steps: data.flow.steps.map((s: string | Step) => (typeof s === "string" ? { name: s } : s)) };
+    return { ...data, flow, slug: file.replace(/^\d+-|\.md$/g, ""), body: content } as Project;
+  }).sort((a, b) => a.order - b.order);
+}
+
+export const toRow = ({ slug, title, subtitle, areas }: Project) => ({ slug, title, subtitle, areas });
+
+export const getSimulation = () => {
+  const { data, content } = matter(fs.readFileSync(path.join(process.cwd(), "content/simulation.md"), "utf8"));
+  return { title: data.title as string, subtitle: data.subtitle as string, body: content };
+};
+
+export const slugify = (s: string) => s.toLowerCase().replace(/&amp;|&/g, "and").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Turns markdown into HTML with heading anchors and labelled tables. */
+export function toHtml(md: string) {
+  const r = new Renderer();
+  let last = "";
+  r.heading = function ({ tokens, depth }) {
+    const t = this.parser.parseInline(tokens);
+    last = t.replace(/<[^>]+>/g, "");
+    return `<h${depth} id="${slugify(t)}">${t}</h${depth}>`;
+  };
+  r.table = function (token) {
+    const cell = (c: (typeof token.header)[number]) => this.parser.parseInline(c.tokens);
+    const heads = token.header.map(cell);
+    return `<table aria-label="${last}"><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${token.rows
+      .map((row) => `<tr>${row.map((c, i) => (i === 0 ? `<th scope="row">${cell(c)}</th>` : `<td data-label="${heads[i]}">${cell(c)}</td>`)).join("")}</tr>`)
+      .join("")}</tbody></table>`;
+  };
+  return marked.parse(md, { renderer: r, async: false }) as string;
+}
+
+export const headings = (md: string) => [...md.matchAll(/^## (.+)$/gm)].map((m) => ({ id: slugify(m[1]), text: m[1] }));
+
+export const pageMeta = (title: string, description: string, url: string) => ({
+  title, description, alternates: { canonical: url },
+  openGraph: { title: `${title} | Effiong Victory Edikan`, description, url, type: "website" as const, siteName: "Effiong Victory Edikan", locale: "en_GB", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Effiong Victory Edikan" }] },
+});
+export { siteUrl };
