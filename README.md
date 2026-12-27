@@ -22,7 +22,7 @@ The number of projects is also written in words in `app/page.tsx` and `app/proje
 
 ## Design
 
-- Colours, type and layout: `app/globals.css`. The main colours are at the top.
+- Colours: the first block in `app/globals.css`. Pages and 3D scenes follow it. The icon (`app/icon.svg`) and social image (`app/opengraph-image.tsx`) have their own copies.
 - Project colours and cover notes: `content/covers.ts`. The artwork is drawn in `components/cover.tsx`, and each cover counts something true about its project. A new project gets a plain cover until you add one.
 - Which projects each capability links to, and what each tool is used for: `content/expertise.ts`.
 - 3D scenes: `lib/scenes`. `threads` is the hero, `story` the four-step scroll scene, `models` the nine project objects, `flow` the workflow. Each has a flat version for devices without 3D.

@@ -32,6 +32,8 @@ export async function POST(req: Request) {
   if (!(Number(body.elapsed) >= 2000)) return fail("That was sent very quickly. Wait a moment and try again.", 400);
 
   const name = text(body.name, 100).replace(/[\r\n]+/g, " "), email = text(body.email, 200), company = text(body.company, 150), message = text(body.message, 5000);
+  const line = (v: unknown, max: number) => text(v, max).replace(/[\r\n]+/g, " ");
+  const topic = line(body.topic, 40), help = (Array.isArray(body.help) ? body.help : []).slice(0, 4).map((h) => line(h, 40)).filter(Boolean).join(", ");
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 10) return fail("Check your name, email address and message, then try again.", 422);
 
   const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
@@ -46,8 +48,8 @@ export async function POST(req: Request) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM || "Portfolio website <onboarding@resend.dev>",
-        to: [to], reply_to: email, subject: `Portfolio message from ${name}`,
-        text: `Name: ${name}\nEmail: ${email}\nOrganisation: ${company || "Not given"}\n\n${message}`,
+        to: [to], reply_to: email, subject: `Portfolio message from ${name}${topic ? `: ${topic.toLowerCase()}` : ""}`,
+        text: `Name: ${name}\nEmail: ${email}\nOrganisation: ${company || "Not given"}\nAbout: ${topic || "Not given"}\nLooking for help with: ${help || "Not given"}\n\n${message}`,
       }),
       signal: AbortSignal.timeout(10_000),
     });

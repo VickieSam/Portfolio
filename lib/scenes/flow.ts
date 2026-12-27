@@ -1,10 +1,10 @@
 import { CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, TubeGeometry, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { ease, light, mix, paint, run, smooth, type Handle } from "./stage";
+import { ease, light, mix, paint, run, smooth, tone, type Handle } from "./stage";
 
 const range = (k: number) => Array.from({ length: k }, (_, i) => i);
 const block = (x: number, y: number, z: number, r = 0.04) => new RoundedBoxGeometry(x, y, z, 3, Math.min(r, x / 2.01, y / 2.01, z / 2.01));
-const digit = (n: number) => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!; g.fillStyle = "#1f1129"; g.font = `800 82px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = "center"; g.fillText(String(n), 64, 94); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
+const digit = (n: number) => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!; g.fillStyle = tone("ink"); g.font = `800 82px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = "center"; g.fillText(String(n), 64, 94); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
 
 /** The published workflow as four stations. A gold inquiry travels from the form to the sheet, fills nine fields, then becomes two emails. */
 export function mount(host: HTMLElement, first: Record<string, unknown>): Handle {
@@ -13,22 +13,22 @@ export function mount(host: HTMLElement, first: Record<string, unknown>): Handle
     light(scene, 9);
     const world = new Group(); scene.add(world);
     const solid = (g: ConstructorParameters<typeof Mesh>[0], c: string, r = 0.55) => { const m = new Mesh(g, paint(c, r)); m.castShadow = m.receiveShadow = true; return m; };
-    const X = [-6, -2, 2, 6], white = "#fbf7fd", gold = "#f0ae2b", plum = "#8a2f6b", stone = "#4a3859";
+    const X = [-6, -2, 2, 6], white = "#ffffff", gold = tone("accent"), plum = tone("ink"), stone = tone("night-line");
     const pads = X.map((x) => { const p = solid(new CylinderGeometry(1.55, 1.62, 0.22, 72), stone); p.position.set(x, -1.2, 0); world.add(p); return p; });
     // 1. The form
     const form = new Group(); form.position.set(X[0], 0.25, 0); form.rotation.x = -0.12; form.add(solid(block(1.7, 2.2, 0.1), white));
-    const lines = range(3).map((i) => { const box = solid(block(1.35, 0.3, 0.03, 0.02), "#d9cde3"); box.position.set(0, 0.7 - i * 0.48, 0.06); const ink = solid(block(1, 0.09, 0.03, 0.02), plum); ink.position.set(0, 0.7 - i * 0.48, 0.085); form.add(box, ink); return ink; });
+    const lines = range(3).map((i) => { const box = solid(block(1.35, 0.3, 0.03, 0.02), "#d5defc"); box.position.set(0, 0.7 - i * 0.48, 0.06); const ink = solid(block(1, 0.09, 0.03, 0.02), plum); ink.position.set(0, 0.7 - i * 0.48, 0.085); form.add(box, ink); return ink; });
     const send = solid(block(0.7, 0.28, 0.09), gold); send.position.set(-0.32, -0.78, 0.09); form.add(send); world.add(form);
     // 2. The response sheet
     const sheet = new Group(); sheet.position.set(X[1], -0.55, 0); sheet.rotation.x = 0.42; const page = solid(block(2.1, 0.1, 1.9), white); sheet.add(page);
-    const rows = range(4).map((i) => { const r = solid(block(1.8, 0.07, 0.3, 0.02), i === 3 ? gold : "#c8b8d4"); r.position.set(0, 0.08, -0.62 + i * 0.42); sheet.add(r); return r; }); world.add(sheet);
+    const rows = range(4).map((i) => { const r = solid(block(1.8, 0.07, 0.3, 0.02), i === 3 ? gold : "#b9c7f7"); r.position.set(0, 0.08, -0.62 + i * 0.42); sheet.add(r); return r; }); world.add(sheet);
     // 3. The tracker: nine tiles
     const tracker = new Group(); tracker.position.set(X[2], -0.55, 0); tracker.rotation.x = 0.42; tracker.add(solid(block(2.2, 0.1, 2.2), plum));
     const tiles = range(9).map((i) => { const g = new Group(), b = solid(block(0.6, 0.16, 0.6), gold), f = new Mesh(new PlaneGeometry(0.44, 0.44), new MeshStandardMaterial({ map: digit(i + 1), transparent: true, roughness: 0.6 })); f.rotation.x = -Math.PI / 2; f.position.y = 0.085; g.add(b, f); g.position.set(((i % 3) - 1) * 0.68, 0.14, (Math.floor(i / 3) - 1) * 0.68); tracker.add(g); return g; }); world.add(tracker);
     // 4. Two emails
     const mails = [-1, 1].map((s) => { const g = new Group(), flap = solid(new CylinderGeometry(0.5, 0.5, 0.03, 3), gold); g.add(solid(block(1.25, 0.84, 0.09), white)); flap.rotation.set(Math.PI / 2, Math.PI, 0); flap.scale.set(1.25, 1, 0.62); flap.position.set(0, 0.16, 0.05); g.add(flap); g.userData.s = s; world.add(g); return g; });
     const track = new CatmullRomCurve3([new Vector3(X[0], -0.3, 0.7), new Vector3(-4, 1.5, 0.3), new Vector3(X[1], 0.05, 0.3), new Vector3(0, 1.6, 0.3), new Vector3(X[2], 0.05, 0.3), new Vector3(4, 1.6, 0.3), new Vector3(X[3], 0.4, 0.2)]);
-    const wire = solid(new TubeGeometry(track, 200, 0.028, 8), "#a897b6"); wire.castShadow = false; world.add(wire);
+    const wire = solid(new TubeGeometry(track, 200, 0.028, 8), tone("night-soft")); wire.castShadow = false; world.add(wire);
     const token = solid(block(0.5, 0.34, 0.08), gold, 0.35); world.add(token);
     const live = new Color(gold), idle = new Color(stone), eye = new Vector3(), p = new Vector3();
     let now = at, held = 9, near = 10, focus = X[at];

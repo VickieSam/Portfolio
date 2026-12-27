@@ -1,8 +1,8 @@
 import { CanvasTexture, Euler, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, ShadowMaterial, SphereGeometry, SRGBColorSpace, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { ease, light, mix, paint, rand, run, smooth, type Handle } from "./stage";
+import { ease, light, mix, paint, rand, run, smooth, tone, type Handle } from "./stage";
 
-const kinds: [string, string, string][] = [["Email", "#fbf7fd", "#1f1129"], ["Approval", "#f0ae2b", "#1f1129"], ["Request", "#f0693a", "#260a10"], ["Deadline", "#c8a5dc", "#1f1129"], ["Document", "#8fe0c4", "#0f2f2b"]];
+const kinds: [string, string, string][] = [["Email", "#ffffff", "#0b1640"], ["Approval", "#ffd166", "#0b1640"], ["Request", "#ff9472", "#0b1640"], ["Deadline", "#9fd0ff", "#0b1640"], ["Document", "#8ce3c3", "#0b1640"]];
 const COUNT = 30, W = 1.5, H = 0.94;
 
 const face = (label: string, bg: string, ink: string) => {
@@ -13,7 +13,7 @@ const face = (label: string, bg: string, ink: string) => {
 };
 const tag = (text: string, w = 512) => {
   const c = document.createElement("canvas"); c.width = w; c.height = 96; const g = c.getContext("2d")!;
-  g.fillStyle = "#fbf7fd"; g.font = `700 52px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = "center"; g.fillText(text, w / 2, 66);
+  g.fillStyle = "#ffffff"; g.font = `700 52px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = "center"; g.fillText(text, w / 2, 66);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
   return new Mesh(new PlaneGeometry(w / 190, 96 / 190), new MeshStandardMaterial({ map: t, transparent: true, opacity: 0, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.4 }));
 };
@@ -27,11 +27,11 @@ export function mount(host: HTMLElement, first: Record<string, unknown>): Handle
   return run(host, ({ scene, camera, pointer }) => {
     light(scene, 8);
     const world = new Group(); scene.add(world);
-    const floor = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.34 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.3; floor.receiveShadow = true; world.add(floor);
+    const floor = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.26 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.3; floor.receiveShadow = true; world.add(floor);
     const box = new RoundedBoxGeometry(W, H, 0.075, 3, 0.035), dot = new SphereGeometry(0.105, 20, 14), pill = new RoundedBoxGeometry(0.42, 0.15, 0.05, 2, 0.024);
     const skins = kinds.map(([l, bg, ink]) => { const side = paint(bg, 0.7), front = new MeshStandardMaterial({ map: face(l, bg, ink), roughness: 0.7 }); return [side, side, side, side, front, side]; });
-    const owner = paint("#8a2f6b", 0.4), due = paint("#1f1129", 0.5), statusOf = (i: number) => (i < 17 ? 0 : i < 26 ? 1 : 2);
-    const tray = new Mesh(new RoundedBoxGeometry(2.15, 0.14, 1.6, 3, 0.05), paint("#5c4a6c")); tray.position.y = -2.2; tray.castShadow = tray.receiveShadow = true; world.add(tray);
+    const owner = paint(tone("brand"), 0.4), due = paint(tone("ink"), 0.5), statusOf = (i: number) => (i < 17 ? 0 : i < 26 ? 1 : 2);
+    const tray = new Mesh(new RoundedBoxGeometry(2.15, 0.14, 1.6, 3, 0.05), paint(tone("night-mid"))); tray.position.y = -2.2; tray.castShadow = tray.receiveShadow = true; world.add(tray);
     const towers = [["Done", -2.35], ["In progress", 0], ["Needs a decision", 2.35]].map(([text, x]) => { const m = tag(String(text)); m.position.set(Number(x), -1.98, 1.25); m.rotation.x = -0.5; world.add(m); return m; });
     const seen = [0, 0, 0];
     const cards = Array.from({ length: COUNT }, (_, i) => {

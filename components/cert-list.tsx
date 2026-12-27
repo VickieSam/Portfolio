@@ -6,10 +6,11 @@ import type { Cert } from "@/content/certifications";
 function Entry({ c }: { c: Cert }) {
   const main = <><strong>{c.name}</strong><span>{[c.issuer, c.date].filter(Boolean).join(", ")}</span><em>{c.kind}</em></>;
   if (!c.image) return <li><div className="cert">{main}</div></li>;
-  const tall = c.image.includes("stellarstaff");
+  const [w, h] = c.size ?? (c.image.includes("stellarstaff") ? [722, 906] : [818, 631]);
   return (
     <li><details><summary className="cert">{main}</summary><div className="cert-more">
-      <span className="sheet-3d" data-view="" data-tilt="8"><Image src={c.image} alt={`${c.name} certificate awarded to Victory Effiong`} width={tall ? 722 : 818} height={tall ? 906 : 631} sizes="(max-width: 700px) 100vw, 480px" /></span>
+      <span className="sheet-3d" data-view="" data-tilt="8"><Image src={c.image} alt={`${c.name} certificate awarded to Victory Effiong`} width={w} height={h} sizes="(max-width: 700px) 100vw, 480px" /></span>
+      {c.id && <p className="small">Certificate ID {c.id}</p>}
       {c.verify && <a className="text-link" href={c.verify} target="_blank" rel="noopener noreferrer">Verify on Coursera<span className="sr"> (opens in a new tab)</span></a>}
     </div></details></li>
   );

@@ -1,5 +1,5 @@
-import { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, Vector4 } from "three";
-import { ease, rand, run, type Handle } from "./stage";
+import { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, Vector3, Vector4 } from "three";
+import { ease, rand, run, tone, type Handle } from "./stage";
 
 const N = 46, SEG = 150, RING = 6;
 
@@ -27,15 +27,14 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p + n * fat, 1.);
 }`;
 const fragment = /* glsl */ `
-varying vec3 vN; varying float vDepth, vGold, vOn, vU;
+uniform vec3 uNight, uLine, uAccent; varying vec3 vN; varying float vDepth, vGold, vOn, vU;
 void main() {
   float lit = .55 + .45 * max(0., dot(normalize(vN), normalize(vec3(-.35, .8, .6))));
-  vec3 night = vec3(.106, .059, .141), lilac = vec3(.72, .62, .80), gold = vec3(.96, .68, .17);
   float near = smoothstep(-1.2, 1.1, vDepth);
-  vec3 c = mix(lilac * mix(.42, 1.12, near), gold * mix(.62, 1.1, max(near, vOn)), vGold) * lit;
-  c = mix(night, c, vGold > .5 ? 1. : mix(.34, .74, near));
+  vec3 c = mix(uLine * mix(.55, 1.1, near), uAccent * mix(.75, 1.08, max(near, vOn)), vGold) * lit;
+  c = mix(uNight, c, vGold > .5 ? 1. : mix(.34, .74, near));
   gl_FragColor = vec4(c, 1.);
-  #include <colorspace_fragment>
+  
 }`;
 
 /** The hero: a twisted bundle of threads, turning in depth, that untwists into four clear lines. */
@@ -54,7 +53,8 @@ export function mount(host: HTMLElement, first: Record<string, unknown>): Handle
     }
     const geo = new BufferGeometry();
     geo.setAttribute("position", new BufferAttribute(new Float32Array(total * 3), 3)); geo.setAttribute("along", new BufferAttribute(along, 2)); geo.setAttribute("seed", new BufferAttribute(seed, 4)); geo.setAttribute("kind", new BufferAttribute(kind, 3)); geo.setIndex(index);
-    const u = { uTime: { value: 3 }, uBorn: { value: calm ? 1 : 0 }, uLoose: { value: 0.5 }, uTwist: { value: 1 }, uPx: { value: -1 }, uPull: { value: 0 }, uSway: { value: 0 }, uSize: { value: [1, 1] }, uBand: { value: 1 }, uFoot: { value: 0 }, uGlow: { value: new Vector4() } };
+    const rgb = (n: string) => { const h = tone(n).slice(1); return new Vector3(...[0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)); };
+    const u = { uNight: { value: rgb("night") }, uLine: { value: rgb("night-soft") }, uAccent: { value: rgb("accent") }, uTime: { value: 3 }, uBorn: { value: calm ? 1 : 0 }, uLoose: { value: 0.5 }, uTwist: { value: 1 }, uPx: { value: -1 }, uPull: { value: 0 }, uSway: { value: 0 }, uSize: { value: [1, 1] }, uBand: { value: 1 }, uFoot: { value: 0 }, uGlow: { value: new Vector4() } };
     const mesh = new Mesh(geo, new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms: u })); mesh.frustumCulled = false; scene.add(mesh);
     let speed = 1;
     return {

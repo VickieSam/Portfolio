@@ -9,11 +9,13 @@ export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 export const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const rand = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+/** Reads a colour from the scheme in globals.css. */
+export const tone = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 export const paint = (color: string, rough = 0.6) => new MeshStandardMaterial({ color: new Color(color), roughness: rough });
 
 /** Soft key light from the upper left, with real shadows. */
 export function light(scene: Scene, reach = 5, shadows = true) {
-  scene.add(new HemisphereLight("#ffffff", "#8d7f99", 2.1));
+  scene.add(new HemisphereLight("#ffffff", "#8a90a6", 2.1));
   const key = new DirectionalLight("#ffffff", 2.2);
   key.position.set(-3.5, 7, 6);
   if (shadows) { key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; Object.assign(key.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 26 }); }

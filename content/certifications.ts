@@ -2,7 +2,7 @@
  * kind: "Certification" | "Professional certificate" | "Course certificate" | "Specialisation" | "Professional development" | "Learning path" | "Digital badge"
  * Add `date`, `verify` (link) and `image` when you have them. Never guess them.
  */
-export type Cert = { name: string; issuer?: string; kind: string; date?: string; verify?: string; image?: string };
+export type Cert = { name: string; issuer?: string; kind: string; date?: string; verify?: string; id?: string; image?: string; size?: [number, number] };
 
 export const certGroups: { title: string; items: Cert[] }[] = [
   { title: "Executive Assistance & Business Administration", items: [
@@ -31,6 +31,8 @@ export const certGroups: { title: string; items: Cert[] }[] = [
     { name: "Understanding Different Research Perspectives", issuer: "OpenLearn", kind: "Professional development" },
   ] },
   { title: "Workflow Automation & Digital Productivity", items: [
+    { name: "Chat: Turn AI conversations into finished work", issuer: "Zapier Academy", kind: "Course certificate", date: "December 2026", id: "AA2B9E55", image: "/certificates/zapier-chat.webp", size: [1500, 1070] },
+    { name: "Delegate: Let AI take action in your apps", issuer: "Zapier Academy", kind: "Course certificate", date: "December 2026", id: "EF26157B", image: "/certificates/zapier-delegate.webp", size: [1500, 1070] },
     { name: "Microsoft Power Automate", issuer: "Microsoft Learn", kind: "Learning path" },
     { name: "Work Smarter with Copilot across Microsoft 365 Apps", issuer: "Microsoft Learn", kind: "Learning path" },
     { name: "Agentforce Service: Quick Look", issuer: "Salesforce Trailhead", kind: "Digital badge" },

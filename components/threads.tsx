@@ -12,6 +12,7 @@ export function Threads({ active = -1, loose = false }: { active?: number; loose
   const ref = useRef<HTMLCanvasElement>(null), chosen = useRef(active), wake = useRef(() => {});
   useEffect(() => { chosen.current = active; wake.current(); }, [active]);
   useEffect(() => {
+    const css = getComputedStyle(document.documentElement), tone = (n: string) => css.getPropertyValue(n).trim();
     const cv = ref.current!, g = cv.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, raf = 0, last = 0, t = 4, energy = 1, born = calm ? 1 : 0, visible = true, px = -1, pull = 0;
     const glow = [0, 0, 0, 0];
@@ -32,7 +33,7 @@ export function Threads({ active = -1, loose = false }: { active?: number; loose
           if (x) g.lineTo(x, y); else g.moveTo(x, y);
           if (x >= reach) break;
         }
-        g.strokeStyle = s.gold >= 0 ? `rgba(240,174,43,${0.6 + 0.4 * on})` : "rgba(226,212,236,.3)";
+        g.globalAlpha = s.gold >= 0 ? 0.6 + 0.4 * on : 0.38; g.strokeStyle = tone(s.gold >= 0 ? "--accent" : "--night-soft");
         g.lineWidth = s.gold >= 0 ? 1.8 + on * 3.2 : 1;
         g.stroke();
       }

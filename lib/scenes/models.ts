@@ -1,7 +1,7 @@
 import { CapsuleGeometry, CatmullRomCurve3, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { themeOf } from "@/content/covers";
-import { ease, free, light, mix, paint, run, smooth, type Handle } from "./stage";
+import { ease, free, light, mix, paint, run, smooth, tone, type Handle } from "./stage";
 
 /** Part `n` lights up when its label is chosen. `lift` is where it moves while lit. */
 type Part = { o: Object3D; n: number; home: Vector3; lift: Vector3; skins: { m: MeshStandardMaterial; c: Color }[]; k: number };
@@ -57,7 +57,7 @@ const make: Record<string, (h: Hue) => Model> = {
   // Four arcs holding one launch
   "carenestpro-connect": (h) => {
     const { group, parts, solid, add } = kit(h), arcs = range(4).map((i) => { const m = solid(new TorusGeometry(2.25 - i * 0.47, 0.17, 24, 96, Math.PI), i % 2 ? h.ink : h.mark, 0.45); m.rotation.z = Math.PI; const g = new Group(); g.add(m, ...[-1, 1].map((s) => { const c = solid(new SphereGeometry(0.17, 24, 16), i % 2 ? h.ink : h.mark, 0.45); c.position.x = s * (2.25 - i * 0.47); return c; })); g.position.y = 0.75; add(g, i, new Vector3(0, 0, 0.55)); return g; });
-    const orb = solid(new SphereGeometry(0.52, 48, 32), "#f0ae2b", 0.3); orb.position.y = 0.95; add(orb);
+    const orb = solid(new SphereGeometry(0.52, 48, 32), tone("accent"), 0.3); orb.position.y = 0.95; add(orb);
     return { group, parts, tilt: [0.18, -0.35], far: 10.6, frame: (t) => { arcs.forEach((a, i) => { a.rotation.y = Math.sin(t * 0.5 + i * 0.6) * 0.34; }); orb.position.y = 0.95 + Math.sin(t * 1.1) * 0.13; parts[4].home.y = orb.position.y; } };
   },
   // Eleven business units on one shared base
@@ -78,7 +78,7 @@ const make: Record<string, (h: Hue) => Model> = {
     const mid = solid(new CylinderGeometry(0.72, 0.72, 0.12, 64), h.mark, 0.35); add(mid); const flower = solid(new SphereGeometry(0.3, 32, 24), h.mark, 0.35); flower.position.y = 0.3; add(flower);
     range(6).forEach((i) => {
       const a = (i / 6) * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * 1.78, z = Math.sin(a) * 1.78, plate = solid(new CylinderGeometry(0.56, 0.46, 0.07, 64), h.ink, 0.35); plate.position.set(x, 0, z); add(plate, i);
-      const gem = solid(new SphereGeometry(0.2, 32, 20), "#f0ae2b", 0.3); gem.scale.y = 0.7; gem.position.set(x, 0.16, z); add(gem, i);
+      const gem = solid(new SphereGeometry(0.2, 32, 20), tone("accent"), 0.3); gem.scale.y = 0.7; gem.position.set(x, 0.16, z); add(gem, i);
       const lid = new Group(), dome = solid(new SphereGeometry(0.42, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), h.mark, 0.22), knob = solid(new SphereGeometry(0.07, 20, 14), h.ink, 0.3); (dome.material as MeshStandardMaterial).side = DoubleSide; knob.position.y = 0.47; lid.add(dome, knob); lid.position.set(x, 0.05, z); add(lid, i, new Vector3(0, 0.95, 0));
     });
     return { group, parts, tilt: [0.72, 0.3], far: 10.6 };
@@ -110,7 +110,7 @@ const make: Record<string, (h: Hue) => Model> = {
     range(9).forEach((i) => { const m = solid(new SphereGeometry(0.21, 32, 24), i ? "#fbfdff" : h.mark, 0.35); m.position.copy(path.getPoint(i / 8)); add(m, 0, new Vector3(0, 0.22, 0)); });
     const end = path.getPoint(1);
     [-1, 1].forEach((s) => { const to = new Vector3(2.9, end.y + s * 0.85, end.z), link = solid(new TubeGeometry(new CatmullRomCurve3([end, new Vector3(2.25, end.y + s * 0.3, end.z), to]), 24, 0.035, 10), h.ink); add(link); const mail = new Group(), body = solid(block(0.78, 0.52, 0.1, 0.04), h.ink), flap = solid(new CylinderGeometry(0.3, 0.3, 0.03, 3), h.mark); flap.rotation.set(Math.PI / 2, 0, 0); flap.scale.set(1.15, 1, 0.62); flap.position.set(0, 0.09, 0.055); flap.rotation.y = Math.PI; mail.add(body, flap); mail.position.copy(to); add(mail, 1, new Vector3(0.18, 0, 0.35)); });
-    const ball = solid(new SphereGeometry(0.13, 24, 18), "#f0ae2b", 0.3); add(ball);
+    const ball = solid(new SphereGeometry(0.13, 24, 18), tone("accent"), 0.3); add(ball);
     return { group, parts, tilt: [0.2, -0.08], far: 11, wide: true, frame: (t) => { const p = path.getPoint((t * 0.16) % 1); parts[parts.length - 1].home.set(p.x, p.y + 0.36, p.z); } };
   },
 };

@@ -136,11 +136,12 @@ try {
   if (!process.env.QA_URL) {
     await m.goto(`${BASE}/contact`); await m.getByRole("button", { name: "Send message" }).click();
     check("empty form shows three field errors", (await m.locator(".field-error").count()) === 3); await m.screenshot({ path: "tests/shots/form-errors.png", fullPage: true });
+    await m.getByRole("radio", { name: "A job" }).check(); await m.getByRole("checkbox", { name: "Executive Support" }).check(); await m.getByRole("button", { name: "Start it for me" }).click(); check("starter message uses the choices made", /hiring[\s\S]*executive support/.test(await m.getByLabel("Message", { exact: true }).inputValue()));
     await m.getByLabel("Your name").fill("Test Recruiter"); await m.getByLabel("Email address").fill("recruiter@example.com"); await m.getByLabel("Message", { exact: true }).fill("Hello, this is a test message.");
     await m.waitForTimeout(2100); mailStatus = 500; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.bad").waitFor();
     check("a failed delivery is reported, and the text is kept", (await m.getByLabel("Your name").inputValue()) === "Test Recruiter");
     mailStatus = 200; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.good").waitFor();
-    check("a message is delivered with the sender as reply address", inbox.length === 1 && inbox[0].reply_to === "recruiter@example.com" && inbox[0].to[0] === "inbox@example.com"); await m.screenshot({ path: "tests/shots/form-sent.png" });
+    check("a message is delivered with the sender as reply address", inbox.length === 1 && inbox[0].reply_to === "recruiter@example.com" && inbox[0].to[0] === "inbox@example.com" && /About: A job\nLooking for help with: Executive Support/.test(inbox[0].text)); await m.waitForTimeout(3600); check("the confirmation is on screen after sending", await m.evaluate(() => { const r = document.querySelector(".posted").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })); await m.screenshot({ path: "tests/shots/form-sent.png" });
     const post = (o, h = {}) => fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "9.9.9.9", ...h }, body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000, ...o }) }).then((r) => r.status);
     check("hidden-field bot is refused", (await post({ website: "x" })) === 400); check("instant submission is refused", (await post({ elapsed: 5 })) === 400);
     check("invalid email is refused by the server", (await post({ email: "bad" })) === 422); check("other websites cannot post to the form", (await post({}, { origin: "https://evil.example" })) === 403);
