@@ -19,7 +19,6 @@ export const workflow = [
   { title: "Project and deliverables tracking", text: "Maintaining project trackers, action registers, inquiry logs and deliverables records to support accountability and progress monitoring." },
   { title: "Process improvement", text: "Identifying administrative gaps, simplifying repetitive processes, standardising documentation and improving information flow across teams." },
   { title: "Workflow automation", text: "Implementing Zapier workflows and Microsoft Power Automate learning-based solutions to streamline repetitive administrative tasks, data transfers and notifications." },
-  { title: "Digital productivity", text: "Using AI-assisted tools for research, information organisation, content development, documentation and administrative support." },
   { title: "Remote collaboration", text: "Coordinating digital communications, shared documentation, team updates and cross-functional activities across distributed working environments." },
   { title: "Reporting and information management", text: "Organising business information, maintaining centralised records, preparing operational updates and supporting informed decision-making." },
 ];
@@ -28,7 +27,7 @@ export const workflow = [
 export type Tool = { name: string; use: string; match?: string };
 const collab = "Collaborative documentation, spreadsheets, records, and communication.";
 const tasks = "Project and task coordination, where applicable.";
-const ai = "Research, information organisation, content development, documentation and administrative support.";
+const ai = "Research and information organisation.";
 const comms = "Digital communications, team updates and coordination across distributed working environments.";
 const kit = "Part of my automation toolkit. The published workflow in this portfolio uses Zapier.";
 

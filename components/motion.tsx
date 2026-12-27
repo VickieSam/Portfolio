@@ -35,6 +35,7 @@ export function Motion() {
         const b = p.getBoundingClientRect(), k = calm ? 1 : clamp((h * 0.82 - b.top) / (b.height + h * 0.32)), on = Math.ceil(k * p.children.length);
         for (let i = 0; i < p.children.length; i++) p.children[i].classList.toggle("lit", i < on);
       });
+      document.querySelectorAll<HTMLElement>("[data-lay]").forEach((s) => { const b = s.getBoundingClientRect(); s.style.setProperty("--lay", calm ? "0" : (1 - clamp((h - b.top) / (h * 0.62))).toFixed(3)); });
       document.querySelectorAll<HTMLElement>("[data-spine]").forEach((s) => { const b = s.getBoundingClientRect(); s.style.setProperty("--p", String(clamp((h * 0.55 - b.top) / b.height))); });
       const marks = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
       if (marks.length) { const here = marks.filter((m) => m.getBoundingClientRect().top < h * 0.4).pop() ?? marks[0]; document.querySelectorAll<HTMLAnchorElement>("[data-toc] a").forEach((a) => { if (a.hash === `#${here.id}`) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
@@ -45,17 +46,25 @@ export function Motion() {
     addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
 
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches && !calm;
-    let pulled: HTMLElement | null = null;
+    let pulled: HTMLElement | null = null, tilted: HTMLElement | null = null;
+    const flat = (el: HTMLElement | null) => { el?.style.setProperty("--rx", "0"); el?.style.setProperty("--ry", "0"); };
     const move = (e: PointerEvent) => {
       const t = e.target as Element, mag = t.closest?.<HTMLElement>("[data-magnetic]") ?? null, label = t.closest?.<HTMLElement>("[data-cursor]")?.dataset.cursor;
       if (pulled && pulled !== mag) pulled.style.translate = "";
       if (mag) { const b = mag.getBoundingClientRect(); mag.style.translate = `${(e.clientX - b.left - b.width / 2) * 0.16}px ${(e.clientY - b.top - b.height / 2) * 0.28}px`; }
       pulled = mag;
+      const card = t.closest?.<HTMLElement>("[data-tilt]") ?? null;
+      if (tilted !== card) flat(tilted);
+      if (card) { const b = card.getBoundingClientRect(), k = Number(card.dataset.tilt), x = clamp((e.clientX - b.left) / b.width), y = clamp((e.clientY - b.top) / b.height); card.style.setProperty("--ry", ((x - 0.5) * 2 * k).toFixed(2)); card.style.setProperty("--rx", ((0.5 - y) * 2 * k).toFixed(2)); card.style.setProperty("--sx", `${x * 100}%`); card.style.setProperty("--sy", `${y * 100}%`); }
+      tilted = card;
       if (tip.current) { tip.current.classList.toggle("on", !!label); if (label) { tip.current.textContent = label; tip.current.style.transform = `translate(${e.clientX + 18}px,${e.clientY + 18}px)`; } }
     };
+    // Certificates, work samples and the CV are for viewing here
+    const keep = (e: Event) => { if ((e.target as Element).closest?.("[data-view]")) e.preventDefault(); };
+    document.addEventListener("contextmenu", keep); document.addEventListener("dragstart", keep);
     const hide = () => tip.current?.classList.remove("on");
     if (fine) { document.addEventListener("pointermove", move, { passive: true }); document.addEventListener("click", hide); addEventListener("scroll", hide, { passive: true }); }
-    return () => { io.disconnect(); mo.disconnect(); cancelAnimationFrame(frame); removeEventListener("scroll", ask); removeEventListener("resize", ask); document.removeEventListener("pointermove", move); document.removeEventListener("click", hide); removeEventListener("scroll", hide); };
+    return () => { document.removeEventListener("contextmenu", keep); document.removeEventListener("dragstart", keep); io.disconnect(); mo.disconnect(); cancelAnimationFrame(frame); removeEventListener("scroll", ask); removeEventListener("resize", ask); document.removeEventListener("pointermove", move); document.removeEventListener("click", hide); removeEventListener("scroll", hide); };
   }, []);
   return (
     <>

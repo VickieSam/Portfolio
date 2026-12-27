@@ -1,6 +1,6 @@
 # Portfolio website
 
-Next.js, TypeScript and plain CSS, with no animation library. Every page is pre-built, so it loads fast. The only server code is the contact form.
+Next.js, TypeScript and plain CSS, with Three.js for the 3D scenes. Every page is pre-built, so it loads fast. The only server code is the contact form.
 
 ## Update the content
 
@@ -15,7 +15,7 @@ Edit a file on GitHub (open it, press the pencil icon, then "Commit changes"). V
 | Expertise, workflow, tools | `content/expertise.ts` |
 | Introduction, phone, LinkedIn, key figures | `content/site.ts` |
 | PMO page and simulation | `content/pmo.ts` and `content/simulation.md` |
-| CV | Replace `public/Effiong-Victory-Edikan-CV.pdf`. Keep the same file name. |
+| CV | It is shown as page images so it can be read but not downloaded. Export each page as `public/view/cv-1.webp` and `cv-2.webp` (1700 pixels wide). The links on top of the page are in `content/cv.ts`. |
 | Images | `public/work` and `public/certificates` |
 
 The number of projects is also written in words in `app/page.tsx` and `app/projects/page.tsx`.
@@ -25,6 +25,8 @@ The number of projects is also written in words in `app/page.tsx` and `app/proje
 - Colours, type and layout: `app/globals.css`. The main colours are at the top.
 - Project colours and cover notes: `content/covers.ts`. The artwork is drawn in `components/cover.tsx`, and each cover counts something true about its project. A new project gets a plain cover until you add one.
 - Which projects each capability links to, and what each tool is used for: `content/expertise.ts`.
+- 3D scenes: `lib/scenes`. `threads` is the hero, `story` the four-step scroll scene, `models` the nine project objects, `flow` the workflow. Each has a flat version for devices without 3D.
+- Labels on the project objects: `parts` in `content/covers.ts`.
 - Scroll effects, counters and the back-to-top ring: `components/motion.tsx`. The hero threads: `components/threads.tsx`. Both respect the visitor's reduced-motion setting.
 - The previous design is kept on the `previous-design` branch.
 

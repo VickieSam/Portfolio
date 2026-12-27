@@ -104,18 +104,7 @@ My role would be to support visibility, coordination, documentation, reporting, 
 
 A simulated electronic filing structure organises records by project function and lifecycle requirements.
 
-| Folder | Contents |
-|---|---|
-| 01 Project Management | Project charter / authorisation records, Project Execution Plan, schedule, status reports, dashboard, organisation chart, procedures |
-| 02 Meetings & Actions | Agendas, minutes, action registers, decision logs, attendance records, presentations |
-| 03 Engineering | Drawings, technical queries, engineering deliverables, technical submissions, review records |
-| 04 Procurement | Vendor documentation, material status reports, purchase records, procurement tracker, delivery documentation, material certificates |
-| 05 Construction | Work packs, daily reports, progress records, construction documentation, completion records |
-| 06 HSE | Risk assessments, JSA / JHA, Permit-to-Work records, toolbox talk records, HSE action registers, incident records, inspection records |
-| 07 QA/QC | Inspection records, Inspection and Test Plans, Non-Conformance Reports, NDT reports, material certificates, test reports, quality dossier records |
-| 08 Correspondence | Incoming and outgoing communication, client, vendor and contractor correspondence, technical clarifications, submission and transmittal records |
-| 09 Project Controls & Reporting | Milestone tracker, deliverables register, RAID log, change log, progress reports, schedule updates, project dashboard |
-| 10 Close-Out & Handover | Final project reports, closed registers, punch-list records, handover documents, lessons learned, final documentation package, project archive |
+{{folders}}
 
 The filing structure is illustrative. Actual folder naming, access permissions, document numbering, and retention requirements would follow the client’s document-control procedures.
 

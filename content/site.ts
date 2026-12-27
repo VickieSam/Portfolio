@@ -9,7 +9,7 @@ export const site = {
   phone: "+234 706 393 9822",
   location: "Lagos, Nigeria",
   linkedin: "https://www.linkedin.com/in/vickie-e-e-2a370624b",
-  cv: "/Effiong-Victory-Edikan-CV.pdf",
+  cv: "/cv",
 };
 
 export const nav = [

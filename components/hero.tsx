@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { pillars, site } from "@/content/site";
+import { Scene } from "./scene";
 import { Threads } from "./threads";
 
 export function Hero() {
@@ -13,7 +14,7 @@ export function Hero() {
         <p className="hero-intro">{site.intro}</p>
       </div>
       <div className="hero-band">
-        <div className="hero-threads"><Threads active={on} /></div>
+        <div className="hero-threads"><Scene name="threads" state={{ active: on }} wide><Threads active={on} /></Scene></div>
         <div className="hero-roles" role="group" aria-label="What I do">
           {pillars.map((p, i) => <button key={p.title} aria-pressed={on === i} aria-controls="role-text" onClick={() => setOn(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOn(i); }}>{p.title}</button>)}
         </div>
@@ -21,7 +22,7 @@ export function Hero() {
       <div className="wrap hero-foot">
         <div className="actions">
           <Link href="/projects" className="button gold" data-magnetic="">View my projects</Link>
-          <a href={site.cv} download className="button line">Download CV</a>
+          <Link href={site.cv} className="button line">View CV</Link>
           <Link href="/contact" className="text-link">Contact me</Link>
         </div>
         <div id="role-text" className="role-text" aria-live="polite">{pillars.map((p, i) => <p key={p.title} hidden={on !== i}>{p.text}</p>)}</div>

@@ -1,6 +1,7 @@
 import { CaseBody } from "@/components/case-body";
 import { ContactBand } from "@/components/contact-band";
 import { Flow } from "@/components/flow";
+import { Folders } from "@/components/folders";
 import { PageHead } from "@/components/page-head";
 import { Dashboard, Milestones } from "@/components/simulation";
 import { getSimulation, pageMeta } from "@/lib/content";
@@ -20,7 +21,7 @@ export default function Simulation() {
       <CaseBody fold body={c.body} parts={{
         workflow: <Flow steps={steps("Receive information", "Review", "Register", "Document", "Assign", "Track", "Follow up", "Escalate where required", "Verify closure", "Archive")} />,
         meeting: <Flow title="Every meeting should clearly capture" steps={steps("Decision", "Action", "Owner", "Deadline", "Follow-up", "Closure")} />,
-        milestones: <Milestones />, dashboard: <Dashboard />,
+        folders: <Folders />, milestones: <Milestones />, dashboard: <Dashboard />,
       }} />
       <ContactBand />
     </article>

@@ -28,7 +28,7 @@ export function Gallery({ rows }: { rows: Row[] }) {
           {shown.map((r) => (
             <li key={r.slug} data-reveal="mask">
               <Link href={`/projects/${r.slug}`} data-cursor="Open case study">
-                <ViewTransition name={`cover-${r.slug}`}><span className="gallery-art"><Cover slug={r.slug} /></span></ViewTransition>
+                <ViewTransition name={`cover-${r.slug}`}><span className="gallery-art" data-tilt="7"><Cover slug={r.slug} /></span></ViewTransition>
                 <span className="gallery-title">{r.title}</span>
                 <span className="gallery-sub">{r.subtitle}</span>
                 <span className="gallery-meta">{labels(r)}</span>

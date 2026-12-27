@@ -3,6 +3,7 @@ import { CapabilityMap } from "@/components/capability-map";
 import { ContactBand } from "@/components/contact-band";
 import { Hero } from "@/components/hero";
 import { ProjectList } from "@/components/project-list";
+import { Story } from "@/components/story";
 import { Fill, Rise } from "@/components/type";
 import { WorkflowDemo } from "@/components/workflow-demo";
 import { expertise } from "@/content/expertise";
@@ -20,6 +21,7 @@ export default function Home() {
         <Fill>I am an operations and executive support professional with experience supporting CEOs, founders and leadership teams across technology, hospitality, entertainment, fashion and service-based businesses.</Fill>
         <Link className="text-link" href="/about">More about me</Link>
       </section>
+      <Story />
       <section className="wrap block" aria-labelledby="areas">
         <div className="section-head"><Rise id="areas">What I do</Rise><p>Choose a capability to see what it involves and which projects it shaped.</p></div>
         <CapabilityMap items={expertise} targets={mapTargets()} />
@@ -41,7 +43,7 @@ export default function Home() {
       <section className="wrap block" aria-label="Recommendation">
         {recommendations.slice(0, 1).map((r) => <figure key={r.name} className="quote" data-reveal=""><blockquote><p>“{r.short}”</p></blockquote><figcaption><span className="who"><strong>{r.name}</strong>{r.role}</span><Link className="text-link" href="/about#recommendation">Read the full note</Link></figcaption></figure>)}
       </section>
-      <section className="wrap block" aria-labelledby="pmo"><div className="sim-card" data-reveal="mask">
+      <section className="wrap block" aria-labelledby="pmo"><div className="sim-card" data-reveal="mask" data-tilt="3">
         <p className="tag">Simulated training exercise, not oil and gas employment</p>
         <Rise id="pmo">Project administration and PMO support</Rise>
         <div className="head-foot"><p className="serif">A 12-week professional simulation, set at an onshore production facility, showing how I structure registers, RAID, change control, reporting and close-out.</p><Link className="button dark" href="/project-administration" data-magnetic="">See PMO support</Link></div>

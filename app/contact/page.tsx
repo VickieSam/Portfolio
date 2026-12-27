@@ -1,6 +1,7 @@
 import { ContactForm } from "@/components/contact-form";
 import { EmailLink, LinkedInLink, PhoneLink } from "@/components/contact-links";
 import { Rise } from "@/components/type";
+import Link from "next/link";
 import { site } from "@/content/site";
 import { pageMeta } from "@/lib/content";
 
@@ -18,7 +19,7 @@ export default function Contact() {
           <div><dt>LinkedIn</dt><dd><LinkedInLink>View my LinkedIn profile</LinkedInLink></dd></div>
           <div><dt>Location</dt><dd>{site.location}, available for remote work</dd></div>
         </dl>
-        <a href={site.cv} download className="button line">Download CV</a>
+        <Link href={site.cv} className="button line">View CV</Link>
       </div>
       <ContactForm />
     </div></div>

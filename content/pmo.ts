@@ -14,3 +14,17 @@ export const applied: [string, string][] = [
   ["Business development and stakeholder coordination", "Managing communication, coordinating external stakeholders, supporting business proposals, and maintaining follow-up records."],
 ];
 export const learning = ["Project management methodologies and lifecycle management", "PMO structures, governance, and reporting frameworks", "Project planning, scheduling, and monitoring fundamentals", "Project risk management and RAID processes", "HSE management systems and industrial safety", "Process safety fundamentals", "HAZID and HAZOP principles", "QA/QC and quality management fundamentals", "SAP EHS exposure", "Oil and gas project execution and contractor coordination fundamentals"];
+
+/** The simulated filing structure: folder, then contents. */
+export const folders: [string, string][] = [
+  ["01 Project Management", "Project charter / authorisation records, Project Execution Plan, schedule, status reports, dashboard, organisation chart, procedures"],
+  ["02 Meetings & Actions", "Agendas, minutes, action registers, decision logs, attendance records, presentations"],
+  ["03 Engineering", "Drawings, technical queries, engineering deliverables, technical submissions, review records"],
+  ["04 Procurement", "Vendor documentation, material status reports, purchase records, procurement tracker, delivery documentation, material certificates"],
+  ["05 Construction", "Work packs, daily reports, progress records, construction documentation, completion records"],
+  ["06 HSE", "Risk assessments, JSA / JHA, Permit-to-Work records, toolbox talk records, HSE action registers, incident records, inspection records"],
+  ["07 QA/QC", "Inspection records, Inspection and Test Plans, Non-Conformance Reports, NDT reports, material certificates, test reports, quality dossier records"],
+  ["08 Correspondence", "Incoming and outgoing communication, client, vendor and contractor correspondence, technical clarifications, submission and transmittal records"],
+  ["09 Project Controls & Reporting", "Milestone tracker, deliverables register, RAID log, change log, progress reports, schedule updates, project dashboard"],
+  ["10 Close-Out & Handover", "Final project reports, closed registers, punch-list records, handover documents, lessons learned, final documentation package, project archive"],
+];

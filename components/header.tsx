@@ -41,7 +41,7 @@ export function Header() {
         <nav id="menu" ref={list} aria-label="Main" className={open ? "open" : ""} onPointerLeave={() => point()} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {items.map((n, i) => <Link key={n.href} href={n.href} style={{ "--i": i } as React.CSSProperties} aria-current={isOn(n.href) ? "page" : undefined} onPointerEnter={(e) => point(e.currentTarget)} onFocus={(e) => point(e.currentTarget)} onBlur={() => point()}>{n.label}</Link>)}
           <span ref={bar} className="nav-bar" aria-hidden="true" />
-          <a href={site.cv} download className="nav-cv" style={{ "--i": 7 } as React.CSSProperties}>Download CV</a>
+          <Link href={site.cv} className="nav-cv" style={{ "--i": 7 } as React.CSSProperties}>View CV</Link>
         </nav>
       </div>
     </header>

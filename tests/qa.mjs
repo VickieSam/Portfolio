@@ -2,7 +2,6 @@
 import { spawn } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";
-import crypto from "node:crypto";
 import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -20,13 +19,13 @@ try {
   await up();
   const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
   const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
-  check(`sitemap lists ${paths.length} pages`, paths.length === 18);
+  check(`sitemap lists ${paths.length} pages`, paths.length === 19);
   check("robots.txt points to the sitemap", /Sitemap: .*sitemap\.xml/.test(await (await fetch(`${BASE}/robots.txt`)).text()));
   check("social image renders", (await fetch(`${BASE}/opengraph-image`)).headers.get("content-type") === "image/png");
 
-  browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
+  browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const problems = [];
-  const watch = (page) => { page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(`${page.url()}: ${m.text()}`); }); page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`)); return page; };
+  const watch = (page) => { page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/GL Driver|GPU stall/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); }); page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`)); return page; };
   const ctx = await browser.newContext({ acceptDownloads: true, reducedMotion: "reduce" });
   const page = watch(await ctx.newPage());
   const links = new Map(), titles = new Set(), descs = new Set();
@@ -97,6 +96,12 @@ try {
   await m.locator(".demo").getByRole("button", { name: /Inquiry Tracker/ }).click(); check("workflow stages can be chosen", await m.locator(".demo.at-2").count() === 1);
   await m.locator(".plist a", { hasText: "Maison Privé" }).hover(); await m.waitForTimeout(900); check("homepage index changes its cover", await m.locator(".plist-stage .on .cover-maison-prive").isVisible());
 
+  const step = async (k) => { await m.evaluate((k) => { const r = document.querySelector(".story").getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * ((k + 0.5) / 4), behavior: "instant" }); }, k); await m.waitForTimeout(700); return m.locator(".story .on button").innerText(); };
+  const told = []; for (let k = 0; k < 4; k++) told.push(await step(k)); check("scroll story moves through its four steps", new Set(told).size === 4, told.join("|"));
+  await m.locator(".story.ready, .story .scene.ready").first().waitFor({ timeout: 15000 }); check("scroll story draws in 3D", true);
+  for (const p of paths.filter((x) => x.startsWith("/projects/"))) { await m.goto(BASE + p); await m.locator(".object .scene.ready canvas").waitFor({ timeout: 15000 }); const b = m.locator(".object-parts button"); if (await b.count()) { await b.last().click(); if (await b.last().getAttribute("aria-pressed") !== "true") check(`labels work on ${p}`, false); } }
+  check("all nine project objects draw in 3D and their labels respond", true);
+  await m.goto(`${BASE}/project-administration/oil-gas-simulation`); await m.locator(".folder button", { hasText: "06 HSE" }).click(); await m.waitForTimeout(700); check("filing drawer opens a folder", await m.getByText("Risk assessments, JSA / JHA").isVisible());
   await m.goto(`${BASE}/projects`);
   for (const [label, n] of [["Operations", 5], ["Executive support", 7], ["Project coordination", 6], ["Business development", 3], ["Workflow systems", 2], ["All projects", 9]]) {
     await m.getByRole("button", { name: label, exact: true }).click(); const got = await m.locator(".gallery > li").count(); check(`filter ${label} shows ${n}`, got === n, `got ${got}`);
@@ -119,8 +124,12 @@ try {
   await t.keyboard.press("Escape"); await t.waitForTimeout(700); check("Escape closes the mobile menu", !(await t.locator("#menu").isVisible()));
   await t.getByRole("button", { name: "Menu" }).tap(); await t.waitForTimeout(800); await t.locator("#menu").getByRole("link", { name: "Experience" }).tap(); await t.waitForURL("**/experience"); await t.waitForTimeout(800); check("mobile menu navigates and closes", !(await t.locator("#menu").isVisible()) && !(await t.evaluate(() => document.getElementById("main").inert)));
 
-  const original = crypto.createHash("sha256").update(fs.readFileSync("public/Effiong-Victory-Edikan-CV.pdf")).digest("hex");
-  for (const [n, pg] of [["desktop", m], ["mobile", t]]) { await pg.goto(BASE); const [d] = await Promise.all([pg.waitForEvent("download"), pg.locator(".hero").getByRole("link", { name: "Download CV" }).click()]); check(`CV downloads on ${n}, identical to the approved file`, crypto.createHash("sha256").update(fs.readFileSync(await d.path())).digest("hex") === original); }
+  for (const [n, pg] of [["desktop", m], ["mobile", t]]) { await pg.goto(BASE); await pg.locator(".hero").getByRole("link", { name: "View CV" }).click(); await pg.waitForURL("**/cv"); check(`CV opens to read on ${n}`, await pg.getByRole("img", { name: /Page 1/ }).isVisible()); }
+  check("CV links still work", (await m.locator(".cv-page a").evaluateAll((a) => a.map((x) => new URL(x.href).hostname).join())) === "www.canva.com,www.linkedin.com,app.notion.com");
+  const w0 = (await m.locator(".cv-page").first().boundingBox()).width; await m.getByRole("button", { name: "Larger" }).click(); await m.waitForTimeout(800); check("CV can be enlarged", (await m.locator(".cv-page").first().boundingBox()).width > w0 * 1.2);
+  check("right-click saving is off on the CV", await m.locator(".cv-image").first().evaluate((e) => !e.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))));
+  const offers = []; for (const p of paths) { const h = await (await fetch(BASE + p)).text(); if (/ download[=> ]|\.pdf|Download CV/i.test(h)) offers.push(p); } check("no page offers a download", !offers.length, offers.join());
+  for (const [a, b] of [["/Effiong-Victory-Edikan-CV.pdf", "/cv"], ["/view/cv-1.webp", "/cv"], ["/certificates/stellarstaff.webp", "/certifications"], ["/work/zapier-workflow.webp", "/projects"]]) { await m.goto(BASE + a); check(`${a} opened directly leads to ${b}`, new URL(m.url()).pathname === b); }
   const nf = await page.goto(`${BASE}/nope`); check("unknown address gives the custom 404 page", nf.status() === 404 && (await page.getByRole("link", { name: "Go to the homepage" }).isVisible()));
   const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await plain.goto(`${BASE}/projects/maison-prive`); check("content is visible without scripts", await plain.getByText("Conducted extensive market research").isVisible());
 

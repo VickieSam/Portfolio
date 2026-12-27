@@ -11,7 +11,7 @@ export function Timeline({ entries, years }: { entries: Entry[]; years: number[]
   const all = open.length === entries.length;
   return (
     <>
-      <div className="night gantt-wrap"><figure className="wrap gantt" aria-label="Timeline of roles. Some roles overlapped." data-reveal="flow">
+      <div className="night gantt-wrap"><figure className="wrap gantt" aria-label="Timeline of roles. Some roles overlapped." data-reveal="flow" data-lay="">
         <div className="gantt-years" aria-hidden="true">{years.map((y) => <span key={y}>{y}</span>)}</div>
         <ul>{entries.map((e, i) => (
           <li key={e.id}><button onClick={() => jump(e.id)}><span className="gantt-name">{e.company}</span><span className="gantt-track" aria-hidden="true" style={{ backgroundSize: `${100 / years.length}% 100%` }}><i className={e.now ? "now" : ""} style={{ left: `${e.left}%`, width: `${e.width}%`, "--i": i } as React.CSSProperties} /></span><span className="sr">{e.dates}. Go to this role.</span></button></li>))}</ul>
