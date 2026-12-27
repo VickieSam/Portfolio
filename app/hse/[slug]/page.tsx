@@ -37,7 +37,7 @@ export default async function HseDocument({ params }: Props) {
         closeout: d.closeout && <Checklist items={d.closeout} waiting="The permit stays open." ready="In a live system, the permit could now be filed as closed." />,
       }} />
       <nav className="wrap hse-next" aria-label="More HSE documents"><Link href={`/hse/${prev.slug}`}><span>Previous document</span><strong>{prev.title}</strong></Link><Link href={`/hse/${next.slug}`}><span>Next document</span><strong>{next.title}</strong></Link></nav>
-      <ContactBand title="Hiring for an HSE or safety role?" text="I am open to site-based work, relocation to Port Harcourt, industrial facilities, oil and gas operations and EPC projects." />
+      <ContactBand title="Hiring for an HSE or safety role?" text="I am open to site-based work and relocation, in any industry." />
     </article>
   );
 }

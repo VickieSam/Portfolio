@@ -32,7 +32,7 @@ export default function Hse() {
       <section className="block" aria-label="HSE and healthcare certificates"><CertList filters={false} groups={certGroups.filter((g) => g.id === "hse" || g.id === "health")} /></section>
       <section className="wrap block split" aria-labelledby="next"><div><Rise id="next" className="mid">Where I am heading</Rise><p>I am still developing direct industrial field experience, and I want to build it under experienced HSE and operational professionals.</p><h3>Open to</h3><ul>{openTo.map((x) => <li key={x}>{x}</li>)}</ul><p><a className="text-link" href={notion} target="_blank" rel="noopener noreferrer">View the full HSE portfolio on Notion<span className="sr"> (opens in a new tab)</span></a></p></div>
         <div><h3>What I am strengthening now</h3><ul className="ruled two">{priorities.map((x) => <li key={x}>{x}</li>)}</ul></div></section>
-      <ContactBand title="Hiring for an HSE or safety role?" text="I am open to site-based work, relocation to Port Harcourt, industrial facilities, oil and gas operations and EPC projects." />
+      <ContactBand title="Hiring for an HSE or safety role?" text="I am open to site-based work and relocation, in any industry." />
     </div>
   );
 }
