@@ -31,7 +31,7 @@ export function ContactForm() {
   useEffect(() => { if (state === "sent") { posted.current?.scrollIntoView({ block: "center", behavior: "instant" }); posted.current?.focus({ preventScroll: true }); } }, [state]);
 
   const put = (k: keyof typeof blank, value: string) => { setV((o) => ({ ...o, [k]: value })); if (k in valid && errors[k as Field] && valid[k as Field](value)) setErrors((o) => ({ ...o, [k]: undefined })); };
-  const draft = () => { const text = starter(topic, help); auto.current = text; put("message", text); requestAnimationFrame(() => { box.current?.focus(); box.current?.setSelectionRange(text.length, text.length); }); };
+  const draft = () => { const text = starter(topic, help); auto.current = text; put("message", text); box.current?.focus(); requestAnimationFrame(() => { if (document.activeElement === box.current) box.current?.setSelectionRange(text.length, text.length); }); };
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,7 +47,8 @@ export function ContactForm() {
       const website = (form.elements.namedItem("website") as HTMLInputElement).value;
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...v, topic, help, website, elapsed: started.current ? Date.now() - started.current : 0 }) });
       if (res.ok) { setState("sent"); return; }
-      error = (await res.json()).error || error;
+      if (res.status === 429) error = "Too many messages from this connection. Try again in 10 minutes."; // the firewall answers in its own format
+      else { const reply = (await res.json()).error; if (typeof reply === "string") error = reply; }
     } catch { /* keep the connection message */ }
     setProblem(error);
     setState("failed");

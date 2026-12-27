@@ -140,6 +140,9 @@ try {
     await m.getByLabel("Your name").fill("Test Recruiter"); await m.getByLabel("Email address").fill("recruiter@example.com"); await m.getByLabel("Message", { exact: true }).fill("Hello, this is a test message.");
     await m.waitForTimeout(2100); mailStatus = 500; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.bad").waitFor();
     check("a failed delivery is reported, and the text is kept", (await m.getByLabel("Your name").inputValue()) === "Test Recruiter");
+    await m.route("**/api/contact", (r) => r.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: { code: "429", message: "Too Many Requests", id: "x" } }) }));
+    await m.getByRole("button", { name: "Send message" }).click(); await m.getByText("Try again in 10 minutes").waitFor({ timeout: 5000 });
+    check("a visitor blocked by the firewall sees a clear message, and the text is kept", (await m.getByLabel("Your name").inputValue()) === "Test Recruiter"); await m.unroute("**/api/contact");
     mailStatus = 200; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.good").waitFor();
     check("a message is delivered with the sender as reply address", inbox.length === 1 && inbox[0].reply_to === "recruiter@example.com" && inbox[0].to[0] === "inbox@example.com" && /About: A job\nLooking for help with: Executive Support/.test(inbox[0].text)); await m.waitForTimeout(3600); check("the confirmation is on screen after sending", await m.evaluate(() => { const r = document.querySelector(".posted").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })); await m.screenshot({ path: "tests/shots/form-sent.png" });
     const post = (o, h = {}) => fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", origin: BASE, "x-forwarded-for": "9.9.9.9", ...h }, body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000, ...o }) }).then((r) => r.status);
@@ -156,7 +159,7 @@ try {
     const open = []; for (const x of ["/.env", "/.env.local", "/.git/config", "/.git/HEAD", "/package.json", "/package-lock.json", "/next.config.ts", "/tests/qa.mjs", "/content/site.ts", "/admin", "/login", "/api", "/.vercel/project.json"]) { const st = (await fetch(BASE + x)).status; if (st !== 404) open.push(`${x} ${st}`); } check("private files and admin addresses do not exist", !open.length, open.join());
     let last; for (let i = 0; i < 6; i++) last = await post({}); check("sixth message in ten minutes is refused", last === 429);
   }
-  const expected = problems.filter((x) => !/404|500 \(Internal|502/.test(x)); check("no console errors or warnings on any page", !expected.length, expected.slice(0, 4).join(" | "));
+  const expected = problems.filter((x) => !/404|429|500 \(Internal|502/.test(x)); check("no console errors or warnings on any page", !expected.length, expected.slice(0, 4).join(" | "));
 } catch (e) { check("test run finished", false, e.stack.split("\n").slice(0, 4).join(" ")); } finally { await browser?.close(); try { process.kill(-server.pid); } catch {} mail.close(); }
 
 if (!process.env.QA_URL) {
