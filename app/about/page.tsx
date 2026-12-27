@@ -24,6 +24,8 @@ export default function About() {
           <p>Sustainable business growth is built on strong operational foundations. Effective execution requires clear processes, accountable teams, structured communication, customer awareness, and continuous improvement. My approach combines strategic thinking with practical execution to create systems that improve efficiency and strengthen collaboration.</p>
           <h2>Projects, PMO and automation</h2>
           <p>I combine that background with project administration and practical workflow automation. I designed, tested and published a <Link href="/projects/rooted-journeys">Zapier workflow for Rooted Journeys</Link>, and I built a detailed <Link href="/project-administration">project administration simulation</Link> to develop my PMO and project controls knowledge.</p>
+          <h2>Health, safety and environment</h2>
+          <p>My degree is in Public Health Science, and I am developing technical competence in health, safety and environment. My <Link href="/hse">HSE portfolio</Link> holds my training documents, from risk assessments to emergency plans, and my HSE and healthcare certificates.</p>
           <h2>Working remotely</h2>
           <p>I work effectively in remote and cross-functional environments, balancing independent execution with clear communication, accountability and timely escalation. I am comfortable coordinating across UK, European and US business hours, and have supported a US creative agency remotely on EST hours.</p>
         </div>

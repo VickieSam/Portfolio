@@ -19,7 +19,7 @@ try {
   await up();
   const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
   const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
-  check(`sitemap lists ${paths.length} pages`, paths.length === 19);
+  check(`sitemap lists ${paths.length} pages`, paths.length === 37);
   check("robots.txt points to the sitemap", /Sitemap: .*sitemap\.xml/.test(await (await fetch(`${BASE}/robots.txt`)).text()));
   check("social image renders", (await fetch(`${BASE}/opengraph-image`)).headers.get("content-type") === "image/png");
 
@@ -115,6 +115,13 @@ try {
   check("timeline bar opens its role", await m.locator("#carenestpro").getByText("166 prospective customers").isVisible());
   await m.getByRole("button", { name: "Open all roles" }).click(); await m.waitForTimeout(800); check("open all roles shows six", await m.locator(".roles > section.on").count() === 6);
   await m.goto(`${BASE}/expertise`); await m.locator(".tex").getByRole("button", { name: "Paystack" }).click(); check("tool explorer shows use and project", await m.getByText("Payment processing and recurring bookings.").isVisible() && await m.locator(".tex-panel a", { hasText: "Leisure Sports Park" }).last().isVisible());
+  await m.goto(`${BASE}/hse`); check("HSE portfolio lists all 17 documents", await m.locator(".library li").count() === 17);
+  await m.getByRole("button", { name: /Emergency response/ }).click(); check("HSE documents can be filtered", await m.locator(".library li").count() === 2);
+  check("HSE page is labelled as training work", await m.getByText("professional training exercises").isVisible());
+  await m.getByRole("button", { name: "Sour-gas operations" }).click(); const r0 = await m.locator(".matrix-score").innerText(); await m.getByRole("button", { name: "Apply the controls" }).click(); const r1 = await m.locator(".matrix-score").innerText(); check("risk matrix shows the risk before and after controls", /20[\s\S]*Extreme risk before/.test(r0) && /8[\s\S]*Medium risk after/.test(r1), r0 + r1);
+  await m.goto(`${BASE}/hse/hira-oil-gas-facility`); const reg = await m.locator("#hira-register tbody tr").evaluateAll((t) => t.map((r) => [...r.children].map((c) => c.textContent))); const lab = (n) => (n <= 4 ? "Low" : n <= 9 ? "Medium" : n <= 16 ? "High" : "Extreme"); check("every risk score is worked out correctly", reg.length === 10 && reg.every((r) => r[5] === `${r[3] * r[4]} ${lab(r[3] * r[4])}` && r[7] === `${parseInt(r[7])} ${lab(parseInt(r[7]))}`));
+  await m.goto(`${BASE}/hse/hot-work-permit`); const pl = m.locator(".checklist").first(); check("permit is not ready at first", /12 of 12/.test(await pl.innerText())); for (const b of await pl.locator("input").all()) await b.check(); check("permit is ready once everything is verified", /All verified/.test(await pl.innerText()));
+  await m.goto(`${BASE}/certifications`); await m.getByRole("button", { name: /Verifiable online/ }).click(); check("17 certificates can be verified online", await m.locator(".certs li").count() === 17); check("each verify link is a Coursera record", (await m.locator('.certs a[href*="coursera.org"]').evaluateAll((a) => a.every((x) => /verify\/[A-Z0-9]{12}$/.test(x.href)))));
   await m.goto(`${BASE}/certifications`); await m.getByRole("button", { name: /Learning path/ }).click(); check("certificate filter works", await m.locator(".certs li").count() === 2);
   await m.getByRole("button", { name: /Certificate on view/ }).click(); await m.locator("summary").nth(1).click(); check("certificate opens with a verify link", await m.getByRole("link", { name: /Verify on Coursera/ }).first().isVisible());
 
@@ -129,7 +136,7 @@ try {
   const w0 = (await m.locator(".cv-page").first().boundingBox()).width; await m.getByRole("button", { name: "Larger" }).click(); await m.waitForTimeout(800); check("CV can be enlarged", (await m.locator(".cv-page").first().boundingBox()).width > w0 * 1.2);
   check("right-click saving is off on the CV", await m.locator(".cv-image").first().evaluate((e) => !e.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))));
   const offers = []; for (const p of paths) { const h = await (await fetch(BASE + p)).text(); if (/ download[=> ]|\.pdf|Download CV/i.test(h)) offers.push(p); } check("no page offers a download", !offers.length, offers.join());
-  for (const [a, b] of [["/Effiong-Victory-Edikan-CV.pdf", "/cv"], ["/view/cv-1.webp", "/cv"], ["/certificates/stellarstaff.webp", "/certifications"], ["/work/zapier-workflow.webp", "/projects"]]) { await m.goto(BASE + a); check(`${a} opened directly leads to ${b}`, new URL(m.url()).pathname === b); }
+  for (const [a, b] of [["/Effiong-Victory-Edikan-CV.pdf", "/cv"], ["/view/cv-1.webp", "/cv"], ["/certificates/stellarstaff.webp", "/certifications"], ["/work/zapier-workflow.webp", "/projects"], ["/certificates/upsillon-nursing-assistant.webp", "/certifications"]]) { await m.goto(BASE + a); check(`${a} opened directly leads to ${b}`, new URL(m.url()).pathname === b); }
   const nf = await page.goto(`${BASE}/nope`); check("unknown address gives the custom 404 page", nf.status() === 404 && (await page.getByRole("link", { name: "Go to the homepage" }).isVisible()));
   const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await plain.goto(`${BASE}/projects/maison-prive`); check("content is visible without scripts", await plain.getByText("Conducted extensive market research").isVisible());
 

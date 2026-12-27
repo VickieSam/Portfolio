@@ -31,7 +31,7 @@ export function Header() {
     bar.current.style.opacity = to ? "1" : "0";
     if (to) { bar.current.style.width = `${to.offsetWidth}px`; bar.current.style.transform = `translateX(${to.offsetLeft}px)`; }
   };
-  useEffect(() => { point(); document.fonts?.ready.then(() => point()); const r = () => point(); addEventListener("resize", r); return () => removeEventListener("resize", r); }, [path]);
+  useEffect(() => { point(); document.fonts?.ready.then(() => point()); const watch = new ResizeObserver(() => point()); list.current?.querySelectorAll("a").forEach((a) => watch.observe(a)); if (list.current) watch.observe(list.current); return () => watch.disconnect(); }, [path]);
 
   return (
     <header className={`site-header${open ? " open" : ""}`}>

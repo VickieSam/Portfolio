@@ -15,6 +15,7 @@ export const site = {
 export const nav = [
   { href: "/projects", label: "Projects" },
   { href: "/project-administration", label: "PMO support" },
+  { href: "/hse", label: "HSE" },
   { href: "/expertise", label: "Expertise" },
   { href: "/experience", label: "Experience" },
   { href: "/certifications", label: "Certifications" },

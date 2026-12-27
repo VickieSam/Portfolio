@@ -34,6 +34,19 @@ export const getSimulation = () => {
   return { title: data.title as string, subtitle: data.subtitle as string, body: content };
 };
 
+export type HseDoc = { slug: string; order: number; title: string; group: string; summary: string; flow?: string[]; permit?: string[]; closeout?: string[]; body: string };
+export const getHse = (): HseDoc[] => {
+  const at = path.join(process.cwd(), "content/hse");
+  return fs.readdirSync(at).filter((f) => f.endsWith(".md")).map((file) => { const { data, content } = read(path.join(at, file)); return { ...data, slug: file.replace(/^\d+-|\.md$/g, ""), body: content } as HseDoc; }).sort((a, b) => a.order - b.order);
+};
+
+export type Risk = { activity: string; hazard: string; likelihood: number; severity: number; controls: string; after: number };
+/** The matrix reads the same register the page shows, so the two can never disagree. */
+export const getRisks = (): Risk[] => {
+  const rows = getHse().find((d) => d.slug === "hira-oil-gas-facility")!.body.split("## HIRA register")[1].split("\n").filter((l) => l.startsWith("| ")).slice(1);
+  return rows.map((l) => { const c = l.split("|").map((x) => x.trim()).slice(1, -1); return { activity: c[0], hazard: c[1], likelihood: +c[3], severity: +c[4], controls: c[6], after: parseInt(c[7]) }; });
+};
+
 export const slugify = (s: string) => s.toLowerCase().replace(/&amp;|&/g, "and").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** Turns markdown into HTML with heading anchors and labelled tables. */

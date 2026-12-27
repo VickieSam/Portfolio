@@ -54,3 +54,10 @@ npm run dev
 ```
 
 `npm run build` then `npm run qa` runs the full test suite (needs Chrome).
+
+## HSE portfolio
+
+- Page text, competency levels and placements: `content/hse.ts`.
+- Training documents: one file each in `content/hse`. Add a file and it gets its own page and appears in the list. Keep every one labelled as a training exercise.
+- The risk matrix reads its figures from the register in `content/hse/01-hira-oil-gas-facility.md`.
+- Certificates are in `content/certifications.ts`. Those with `id: "hse"` or `id: "health"` also show on the HSE page.
