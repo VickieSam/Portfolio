@@ -39,7 +39,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
         <Motion />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
       </body>
     </html>
   );

@@ -13,11 +13,15 @@ export type Project = {
   body: string;
 };
 
+// Content files are data only: no code in the top section, no raw HTML and no unusual link types in the text
+const read = (file: string) => matter(fs.readFileSync(file, "utf8"), { engines: { javascript: () => { throw new Error("Code is not allowed in content files"); } } });
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 const dir = path.join(process.cwd(), "content/projects");
 
 export function getProjects(): Project[] {
   return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map((file) => {
-    const { data, content } = matter(fs.readFileSync(path.join(dir, file), "utf8"));
+    const { data, content } = read(path.join(dir, file));
     const flow = data.flow && { ...data.flow, steps: data.flow.steps.map((s: string | Step) => (typeof s === "string" ? { name: s } : s)) };
     return { ...data, flow, slug: file.replace(/^\d+-|\.md$/g, ""), body: content } as Project;
   }).sort((a, b) => a.order - b.order);
@@ -26,7 +30,7 @@ export function getProjects(): Project[] {
 export const toRow = ({ slug, title, subtitle, areas, organisation, timeline }: Project) => ({ slug, title, subtitle, areas, organisation, timeline });
 
 export const getSimulation = () => {
-  const { data, content } = matter(fs.readFileSync(path.join(process.cwd(), "content/simulation.md"), "utf8"));
+  const { data, content } = read(path.join(process.cwd(), "content/simulation.md"));
   return { title: data.title as string, subtitle: data.subtitle as string, body: content };
 };
 
@@ -36,6 +40,8 @@ export const slugify = (s: string) => s.toLowerCase().replace(/&amp;|&/g, "and")
 export function toHtml(md: string, title = "") {
   const r = new Renderer();
   let last = title;
+  r.html = ({ text }) => escape(text);
+  r.link = function ({ href, tokens }) { const t = this.parser.parseInline(tokens); return /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(href) ? `<a href="${escape(href)}">${t}</a>` : t; };
   r.heading = function ({ tokens, depth }) {
     const t = this.parser.parseInline(tokens);
     last = t.replace(/<[^>]+>/g, "");

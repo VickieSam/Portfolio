@@ -142,9 +142,18 @@ try {
     check("a failed delivery is reported, and the text is kept", (await m.getByLabel("Your name").inputValue()) === "Test Recruiter");
     mailStatus = 200; await m.getByRole("button", { name: "Send message" }).click(); await m.locator(".notice.good").waitFor();
     check("a message is delivered with the sender as reply address", inbox.length === 1 && inbox[0].reply_to === "recruiter@example.com" && inbox[0].to[0] === "inbox@example.com" && /About: A job\nLooking for help with: Executive Support/.test(inbox[0].text)); await m.waitForTimeout(3600); check("the confirmation is on screen after sending", await m.evaluate(() => { const r = document.querySelector(".posted").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })); await m.screenshot({ path: "tests/shots/form-sent.png" });
-    const post = (o, h = {}) => fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "9.9.9.9", ...h }, body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000, ...o }) }).then((r) => r.status);
+    const post = (o, h = {}) => fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", origin: BASE, "x-forwarded-for": "9.9.9.9", ...h }, body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000, ...o }) }).then((r) => r.status);
     check("hidden-field bot is refused", (await post({ website: "x" })) === 400); check("instant submission is refused", (await post({ elapsed: 5 })) === 400);
     check("invalid email is refused by the server", (await post({ email: "bad" })) === 422); check("other websites cannot post to the form", (await post({}, { origin: "https://evil.example" })) === 403);
+    check("requests that hide where they come from are refused", (await fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status === 403);
+    check("cross-site requests are refused", (await post({}, { "sec-fetch-site": "cross-site" })) === 403); check("wrong content type is refused", (await post({}, { "Content-Type": "text/plain" })) === 415);
+    check("oversized messages are refused", (await post({ message: "x".repeat(20000) })) === 413);
+    for (const method of ["GET", "PUT", "DELETE", "PATCH"]) check(`${method} on the form address is refused`, (await fetch(`${BASE}/api/contact`, { method, headers: { origin: BASE } })).status === 405);
+    inbox.length = 0; await post({ name: "Eve\r\nBcc: victim@example.com", message: "<script>alert(1)</script> hello\u202e there" }, { "x-forwarded-for": "8.8.4.4" });
+    check("header injection and hidden characters are neutralised", !/[\r\n]/.test(inbox[0].subject) && inbox[0].to.length === 1 && !inbox[0].bcc && !inbox[0].html && !inbox[0].text.includes("\u202e"));
+    const pre = await fetch(`${BASE}/api/contact`, { method: "OPTIONS", headers: { origin: "https://evil.example", "access-control-request-method": "POST" } }); check("no other website is given access (CORS)", !pre.headers.get("access-control-allow-origin"));
+    const hd = (await fetch(BASE)).headers; check("security headers are present", ["content-security-policy", "strict-transport-security", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy", "cross-origin-opener-policy"].every((k) => hd.get(k)) && !hd.get("x-powered-by"));
+    const open = []; for (const x of ["/.env", "/.env.local", "/.git/config", "/.git/HEAD", "/package.json", "/package-lock.json", "/next.config.ts", "/tests/qa.mjs", "/content/site.ts", "/admin", "/login", "/api", "/.vercel/project.json"]) { const st = (await fetch(BASE + x)).status; if (st !== 404) open.push(`${x} ${st}`); } check("private files and admin addresses do not exist", !open.length, open.join());
     let last; for (let i = 0; i < 6; i++) last = await post({}); check("sixth message in ten minutes is refused", last === 429);
   }
   const expected = problems.filter((x) => !/404|500 \(Internal|502/.test(x)); check("no console errors or warnings on any page", !expected.length, expected.slice(0, 4).join(" | "));
@@ -153,7 +162,7 @@ try {
 if (!process.env.QA_URL) {
   await new Promise((r) => setTimeout(r, 1000));
   const bare = start({ RESEND_API_KEY: "", CONTACT_TO: "" });
-  try { await up(); const s = (await fetch(`${BASE}/api/contact`, { method: "POST", body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000 }) })).status; check("with no email service set up, the form reports failure instead of success", s === 503); } finally { process.kill(-bare.pid); }
+  try { await up(); const s = (await fetch(`${BASE}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", origin: BASE }, body: JSON.stringify({ name: "A", email: "a@example.com", message: "long enough text", elapsed: 9000 }) })).status; check("with no email service set up, the form reports failure instead of success", s === 503); } finally { process.kill(-bare.pid); }
 }
 console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
 process.exit(results.every(Boolean) ? 0 : 1);
