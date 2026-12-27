@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { title: site.name, description, url: "/", siteName: site.name, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#1534b8" };
+export const viewport: Viewport = { themeColor: "#10243d" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const person = {
