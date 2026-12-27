@@ -39,8 +39,9 @@ export const certGroups: CertGroup[] = [
     { name: "Agentforce Service: Quick Look", issuer: "Salesforce Trailhead", kind: "Digital badge" },
   ] },
   { id: "digital", title: "Digital, AI & Business Systems", items: [
-    { name: "Introduction to SAP Environment, Health & Safety (SAP EHS)", kind: "Professional development" },
+    { name: "Introduction to SAP Environment, Health & Safety (SAP EHS)", issuer: "SAP Learning, course completed", kind: "Professional development" },
     { name: "Work Smarter with Copilot across Microsoft 365 Apps", issuer: "Microsoft Learn", kind: "Learning path" },
+    { name: "Google AI Fundamentals", kind: "Course certificate" },
     { name: "Google AI Fundamentals for Healthcare Professionals", issuer: "Coursera", kind: "Course certificate" },
     { name: "Microsoft Copilot Badge", issuer: "Microsoft", kind: "Digital badge" },
   ] },
