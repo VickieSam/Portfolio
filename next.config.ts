@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { siteUrl } from "./lib/site-url";
 
 const csp = [
   "default-src 'self'",
@@ -28,6 +29,7 @@ const config: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
       { key: "Strict-Transport-Security", value: "max-age=63072000" },
+      { key: "Access-Control-Allow-Origin", value: new URL(siteUrl).origin }, // replaces the host's default of "any website"
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
       { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
