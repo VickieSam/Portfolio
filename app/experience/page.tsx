@@ -5,7 +5,7 @@ import { Rise } from "@/components/type";
 import { education, roles, type Role } from "@/content/experience";
 import { pageMeta } from "@/lib/content";
 
-export const metadata = pageMeta("Professional Experience", "Executive assistant, operations management and business support roles across travel, hospitality, care technology, entertainment and fashion.", "/experience");
+export const metadata = pageMeta("Professional Experience", "Executive assistant, operations management and business support roles across hospitality, care technology, entertainment and fashion.", "/experience");
 
 const FIRST = 2022;
 const now = new Date().toISOString().slice(0, 7);

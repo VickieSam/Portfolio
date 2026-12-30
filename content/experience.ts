@@ -2,14 +2,6 @@
 export type Role = { company: string; title: string; start: string; end?: string; sector?: string; place: string; note?: string; summary?: string; points: string[]; project?: { href: string; label: string } };
 
 export const roles: Role[] = [
-  { company: "Innovasol Enterprise", title: "Executive Assistant to the CEO", start: "2026-11", sector: "Travel agency", place: "Lagos, Nigeria", points: [
-    "Provide executive and administrative support to the CEO, coordinating priorities, communications and business activities across multiple business units.",
-    "Maintain visibility over outstanding tasks, operational deliverables and follow-ups to support executive decision-making and accountability.",
-    "Prepare operational updates, maintain business documentation and coordinate internal and external stakeholder communications.",
-    "Support business development and operational initiatives across the company’s business portfolio.",
-    "Coordinate lead-generation activities and prospect tracking for Rooted Journeys, the company’s travel business.",
-    "Designed, tested and published a Zapier workflow connecting customer inquiry responses from Google Sheets to a central inquiry tracker, with automated Gmail notifications to relevant team members.",
-  ], project: { href: "/projects/rooted-journeys", label: "Rooted Journeys case study" } },
   { company: "MVG Entertainment", title: "Executive Assistant, Project & Label Operations Support", start: "2025-11", end: "2026-01", place: "Lagos, Nigeria (remote)", note: "Three-month contract", summary: "Supported leadership and creative-project coordination within an entertainment environment where multiple creative, marketing, operational, and external dependencies required structured follow-through.", points: [
     "Supported executive office and label operations through administrative coordination, documentation and project follow-ups.",
     "Assisted with project scheduling, meeting administration, action-item tracking and internal communications.",

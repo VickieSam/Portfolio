@@ -113,7 +113,7 @@ try {
 
   await m.goto(`${BASE}/experience`); await m.locator(".gantt").getByRole("button", { name: /CareNestPro/ }).click(); await m.waitForTimeout(1200);
   check("timeline bar opens its role", await m.locator("#carenestpro").getByText("166 prospective customers").isVisible());
-  await m.getByRole("button", { name: "Open all roles" }).click(); await m.waitForTimeout(800); check("open all roles shows six", await m.locator(".roles > section.on").count() === 6);
+  await m.getByRole("button", { name: "Open all roles" }).click(); await m.waitForTimeout(800); check("open all roles shows five", await m.locator(".roles > section.on").count() === 5);
   await m.goto(`${BASE}/expertise`); await m.locator(".tex").getByRole("button", { name: "Paystack" }).click(); check("tool explorer shows use and project", await m.getByText("Payment processing and recurring bookings.").isVisible() && await m.locator(".tex-panel a", { hasText: "Leisure Sports Park" }).last().isVisible());
   await m.goto(`${BASE}/hse`); check("HSE portfolio lists all 17 documents", await m.locator(".library li").count() === 17);
   await m.getByRole("button", { name: /Emergency response/ }).click(); check("HSE documents can be filtered", await m.locator(".library li").count() === 2);
