@@ -2,7 +2,7 @@
 order: 9
 title: Rooted Journeys
 subtitle: Workflow automation and inquiry management
-organisation: Innovasol Enterprise, Rooted Journeys
+organisation: Rooted Journeys
 type: Workflow automation and business operations
 timeline: December 2026
 reporting: CEO
