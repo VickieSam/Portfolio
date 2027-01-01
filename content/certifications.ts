@@ -35,6 +35,7 @@ export const certGroups: CertGroup[] = [
   { id: "automation", title: "Workflow Automation & Digital Productivity", items: [
     { name: "Chat: Turn AI conversations into finished work", issuer: "Zapier Academy", kind: "Course certificate", date: "December 2026", id: "AA2B9E55", image: "/certificates/zapier-chat.webp", size: [1500, 1070] },
     { name: "Delegate: Let AI take action in your apps", issuer: "Zapier Academy", kind: "Course certificate", date: "December 2026", id: "EF26157B", image: "/certificates/zapier-delegate.webp", size: [1500, 1070] },
+    { name: "Engineer: Build AI systems that work reliably at scale", issuer: "Zapier Academy", kind: "Course certificate", date: "January 2027", id: "E770FE66", image: "/certificates/zapier-engineer.webp", size: [1500, 1071] },
     { name: "Microsoft Power Automate", issuer: "Microsoft Learn", kind: "Learning path" },
     { name: "Agentforce Service: Quick Look", issuer: "Salesforce Trailhead", kind: "Digital badge" },
   ] },
